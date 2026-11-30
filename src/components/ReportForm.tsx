@@ -37,6 +37,7 @@ import {
   ImagePlus,
   X,
   Sparkles,
+  ChevronDown,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -170,6 +171,8 @@ export function ReportForm({
     initial ? fromReport(initial) : emptyForm(),
   );
   const [importing, setImporting] = useState(false);
+  // Modèles repliés par défaut : ils occupent beaucoup de place sur mobile.
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [lightbox, setLightbox] = useState<{ images: FormImage[]; index: number } | null>(
     null,
@@ -716,7 +719,25 @@ export function ReportForm({
       {!form.id && (
         <Card>
           <CardContent className="py-5 space-y-3">
-            <div className="font-medium">Partir d'un modèle</div>
+            <button
+              type="button"
+              onClick={() => setTemplatesOpen((v) => !v)}
+              aria-expanded={templatesOpen}
+              className="flex w-full items-center gap-2 text-left font-medium"
+            >
+              <ChevronDown
+                className={
+                  templatesOpen
+                    ? "h-4 w-4 text-muted-foreground transition-transform"
+                    : "h-4 w-4 -rotate-90 text-muted-foreground transition-transform"
+                }
+              />
+              Partir d'un modèle
+              <span className="text-xs font-normal text-muted-foreground">
+                ({REPORT_TEMPLATES.length})
+              </span>
+            </button>
+            {templatesOpen && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {REPORT_TEMPLATES.map((t) => (
                 <button
@@ -746,6 +767,7 @@ export function ReportForm({
                 </button>
               ))}
             </div>
+            )}
           </CardContent>
         </Card>
       )}
