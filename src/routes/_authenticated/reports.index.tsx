@@ -446,12 +446,6 @@ function ReportsListPage() {
             <p className="text-sm text-muted-foreground mb-4">
               Créez votre premier rapport d'activité.
             </p>
-            <Button asChild>
-              <Link to="/reports/new" search={{}}>
-                <Plus className="h-4 w-4 mr-2" />
-                Nouveau rapport
-              </Link>
-            </Button>
           </CardContent>
         </Card>
       )}
