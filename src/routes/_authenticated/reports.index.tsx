@@ -60,8 +60,7 @@ import { levelLabel } from "@/lib/reports.types";
 import { cn } from "@/lib/utils";
 import { MonthlyReportButton } from "@/components/MonthlyReportButton";
 import { downloadCsv, fileStamp } from "@/lib/export-csv";
-import { CombineMonthsButton } from "@/components/CombineMonthsButton";
-import { CombineDaysButton } from "@/components/CombineDaysButton";
+import { CombineRangeButton } from "@/components/CombineRangeButton";
 import { parseISO, format } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -291,6 +290,30 @@ function ReportsListPage() {
               <Plus className="h-4 w-4" />
             </Link>
           </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                disabled={filtered.length === 0}
+                title="Exporter en CSV"
+                aria-label="Exporter en CSV"
+                onClick={() =>
+                  downloadCsv(
+                    `rapports-${fileStamp()}.csv`,
+                    ["Date", "Titre", "Auteur", "Statut", "Type", "Numéro"],
+                    filtered.map((r: any) => [
+                      r.report_date,
+                      r.title,
+                      r.author_name,
+                      r.status ?? "",
+                      r.doc_type ?? "report",
+                      r.doc_number ?? "",
+                    ]),
+                  )
+                }
+              >
+                <FileDown className="h-4 w-4" />
+              </Button>
         </div>
         <div className="min-w-0">
           <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
@@ -323,29 +346,7 @@ function ReportsListPage() {
             </Button>
           )}
           <MonthlyReportButton monthKey={currentMonthKey} variant="outline" />
-          <CombineMonthsButton />
-          <CombineDaysButton />
-          <Button
-            variant="outline"
-            disabled={filtered.length === 0}
-            onClick={() =>
-              downloadCsv(
-                `rapports-${fileStamp()}.csv`,
-                ["Date", "Titre", "Auteur", "Statut", "Type", "Numéro"],
-                filtered.map((r: any) => [
-                  r.report_date,
-                  r.title,
-                  r.author_name,
-                  r.status ?? "",
-                  r.doc_type ?? "report",
-                  r.doc_number ?? "",
-                ]),
-              )
-            }
-          >
-            <FileDown className="h-4 w-4 mr-2" />
-            Exporter
-          </Button>
+          <CombineRangeButton />
           <Button asChild className="order-first w-full sm:order-none sm:w-auto">
             <Link to="/reports/new" search={{}}>
               <Plus className="h-4 w-4 mr-2" />
@@ -356,16 +357,6 @@ function ReportsListPage() {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px] max-w-lg">
-          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher par titre, intro ou auteur…"
-            className="pl-9"
-          />
-        </div>
         <div className="inline-flex rounded-md border border-border bg-background p-0.5">
           <button
             type="button"
@@ -393,9 +384,9 @@ function ReportsListPage() {
           </button>
         </div>
         {monthOptions.length > 0 && (
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <Select value={monthFrom} onValueChange={setMonthFrom}>
-              <SelectTrigger className="w-full sm:w-[170px]">
+              <SelectTrigger className="w-full sm:w-[150px]">
                 <SelectValue placeholder="Depuis" />
               </SelectTrigger>
               <SelectContent>
@@ -409,7 +400,7 @@ function ReportsListPage() {
             </Select>
             <span className="hidden text-sm text-muted-foreground sm:inline">→</span>
             <Select value={monthTo} onValueChange={setMonthTo}>
-              <SelectTrigger className="w-full sm:w-[170px]">
+              <SelectTrigger className="w-full sm:w-[150px]">
                 <SelectValue placeholder="Jusqu'à" />
               </SelectTrigger>
               <SelectContent>
@@ -557,6 +548,19 @@ function ReportsListPage() {
               )}
         </section>
       )}
+
+      <div className="mb-3">
+        <div className="relative flex-1 min-w-[220px] max-w-lg">
+          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Rechercher par titre, intro ou auteur…"
+            className="pl-9"
+          />
+        </div>
+      </div>
 
           {grouped.slice(0, isSearching ? grouped.length : visibleMonths).map((group) => {
         const isOpen = true; // mois toujours déplié : les cartes sont visibles d'emblée
