@@ -663,37 +663,39 @@ export function ReportForm({
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 overflow-x-hidden px-3 py-6 sm:px-4 md:px-8 md:py-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="shrink-0 px-2"
-            onClick={() => navigate({ to: moduleHome })}
-            aria-label="Retour"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="ml-2 hidden sm:inline">Retour</span>
-          </Button>
-          <h1 className="truncate text-lg font-semibold sm:text-xl">
-            {form.id ? "Modifier le rapport" : "Nouveau rapport"}
-          </h1>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCoherenceOpen(true)}
-            title="Faire relire le rapport par l'agent contrôleur"
-          >
-            <ShieldCheck className="h-4 w-4 sm:mr-1.5" />
-            <span className="hidden sm:inline">Contrôle</span>
-          </Button>
-          <Button variant="default" size="sm" onClick={() => setAiOpen(true)}>
-            <Sparkles className="h-4 w-4 sm:mr-1.5" />
-            <span className="hidden sm:inline">Assistant IA</span>
-          </Button>
-        </div>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 shrink-0"
+          onClick={() => navigate({ to: moduleHome })}
+          aria-label="Retour"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <h1 className="min-w-0 flex-1 truncate text-base font-semibold sm:text-xl">
+          {form.id ? "Modifier le rapport" : "Nouveau rapport"}
+        </h1>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-9 w-9 shrink-0"
+          onClick={() => setCoherenceOpen(true)}
+          title="Contrôle de cohérence"
+          aria-label="Contrôle de cohérence"
+        >
+          <ShieldCheck className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="default"
+          size="icon"
+          className="h-9 w-9 shrink-0"
+          onClick={() => setAiOpen(true)}
+          title="Assistant IA"
+          aria-label="Assistant IA"
+        >
+          <Sparkles className="h-4 w-4" />
+        </Button>
       </div>
 
       <CoherenceDialog
