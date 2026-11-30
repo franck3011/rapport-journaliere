@@ -45,10 +45,13 @@ import { moduleForPath, visibleModules } from "@/lib/modules/registry";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
-      throw redirect({ to: "/auth" });
+      // On mémorise la page demandée : sans cela, un rechargement renvoie
+      // systématiquement vers /reports au lieu de la page en cours.
+      const target = `${location.pathname}${location.searchStr ?? ""}`;
+      throw redirect({ to: "/auth", search: { redirect: target } });
     }
     return { user: data.user };
   },
