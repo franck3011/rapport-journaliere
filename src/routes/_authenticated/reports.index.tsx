@@ -283,8 +283,8 @@ function ReportsListPage() {
     <div className="max-w-6xl mx-auto px-4 md:px-8 py-8">
       <div className="grid grid-cols-1 gap-4 mb-8 sm:flex sm:flex-wrap sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Rapports journaliers</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-xl font-semibold tracking-tight sm:text-3xl">Rapports journaliers</h1>
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
             Consultez tous les rapports de l'équipe, triés par date.
           </p>
           {role && (
@@ -337,7 +337,7 @@ function ReportsListPage() {
             <FileDown className="h-4 w-4 mr-2" />
             Exporter
           </Button>
-          <Button asChild>
+          <Button asChild className="order-first w-full sm:order-none sm:w-auto">
             <Link to="/reports/new" search={{}}>
               <Plus className="h-4 w-4 mr-2" />
               Nouveau rapport
