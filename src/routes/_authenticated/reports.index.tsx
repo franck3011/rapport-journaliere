@@ -282,13 +282,22 @@ function ReportsListPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-8 py-8">
       <div className="grid grid-cols-1 gap-4 mb-8 sm:flex sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="flex items-center justify-between gap-3 sm:block">
+          <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-3xl">
+            Rapports journaliers
+          </h1>
+          <Button asChild size="sm" className="shrink-0 sm:hidden">
+            <Link to="/reports/new" search={{}} aria-label="Nouveau rapport">
+              <Plus className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight sm:text-3xl">Rapports journaliers</h1>
-          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+          <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
             Consultez tous les rapports de l'équipe, triés par date.
           </p>
           {role && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-2 hidden flex-wrap items-center gap-2 sm:flex">
               <Badge variant="default" className="gap-1">
                 <ShieldCheck className="h-3 w-3" />
                 {levelLabel(role.my_level)}
@@ -302,7 +311,7 @@ function ReportsListPage() {
             </div>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1 sm:mt-0 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {selected.size > 0 && (
             <Button
               variant="outline"
