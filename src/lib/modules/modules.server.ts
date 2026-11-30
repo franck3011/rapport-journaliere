@@ -5,6 +5,8 @@ import { featureForModule, featureLabel, type FeatureCode } from "@/lib/plans/fe
 export type ModuleState = {
   companyId: string | null;
   isOwner: boolean;
+  /** administrateur de la plateforme (accès aux modules techniques) */
+  isAdmin: boolean;
   /** codes des modules désactivés pour l'entreprise */
   disabled: string[];
   /**
@@ -25,7 +27,7 @@ export async function loadModuleState(
     .eq("user_id", userId)
     .maybeSingle();
   if (!mem?.company_id)
-    return { companyId: null, isOwner: false, disabled: [], features: null };
+    return { companyId: null, isOwner: false, isAdmin: false, disabled: [], features: null };
 
   const [{ data: company }, { data: rows }] = await Promise.all([
     supabase
@@ -56,9 +58,16 @@ export async function loadModuleState(
     features = Array.isArray(raw) ? (raw as string[]) : [];
   }
 
+  const { data: adminRow } = await supabase
+    .from("platform_admins")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+
   return {
     companyId: mem.company_id as string,
     isOwner: (company as any)?.owner_id === userId,
+    isAdmin: Boolean(adminRow),
     disabled,
     features,
   };

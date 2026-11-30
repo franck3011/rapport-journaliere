@@ -163,6 +163,17 @@ export const APP_MODULES: AppModule[] = [
     screens: [{ to: "/documents", label: "Documents", icon: FolderOpen }],
   },
   {
+    code: "admin",
+    adminOnly: true,
+    name: "Super admin",
+    description:
+      "Entreprises, utilisateurs, formules, factures, erreurs et journal d'audit.",
+    icon: ShieldCheck,
+    tone: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
+    entry: "/admin",
+    core: false,
+    screens: [{ to: "/admin", label: "Super admin", icon: ShieldCheck }],
+  },  {
     code: "ai-center",
     adminOnly: true,
     name: "Centre IA",
@@ -321,11 +332,12 @@ function toFeatureList(features: unknown): string[] | null {
 export function visibleModules(
   disabledCodes: string[] | undefined | null,
   features?: string[] | null,
+  isAdmin = false,
 ): AppModule[] {
   const disabled = new Set(disabledCodes ?? []);
   return APP_MODULES.filter((m) => {
     if (m.retired) return false;
-    if (m.adminOnly) return false;
+    if (m.adminOnly && !isAdmin) return false;
     if (!m.core && disabled.has(m.code)) return false;
   const granted = toFeatureList(features);
   if (granted && granted.length > 0) {
@@ -340,6 +352,7 @@ export function visibleModules(
 export function launcherModules(
   disabledCodes: string[] | undefined | null,
   features?: string[] | null,
+  isAdmin = false,
 ): AppModule[] {
-  return visibleModules(disabledCodes, features).filter((m) => !m.hiddenFromLauncher);
+  return visibleModules(disabledCodes, features, isAdmin).filter((m) => !m.hiddenFromLauncher);
 }

@@ -32,7 +32,7 @@ function AppsLauncher() {
   const [q, setQ] = useState("");
 
   const modules = useMemo(() => {
-    const list = launcherModules(state?.disabled, state?.features);
+    const list = launcherModules(state?.disabled, state?.features, Boolean((state as any)?.isAdmin));
     const needle = q.trim().toLowerCase();
     if (!needle) return list;
     return list.filter(

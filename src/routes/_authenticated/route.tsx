@@ -348,7 +348,7 @@ function SidebarInner({
   const avatarUrl = profile?.avatar_url ?? undefined;
   const displayName = profile?.full_name ?? email;
   const initials = (profile?.full_name ?? email ?? "?").slice(0, 2).toUpperCase();
-  const mods = visibleModules(moduleState?.disabled, moduleState?.features);
+  const mods = visibleModules(moduleState?.disabled, moduleState?.features, Boolean(isAdmin));
   const current =
     mods.find((m) => m.code === moduleForPath(pathname)?.code) ?? mods[0];
   const moduleScreens = (current?.screens ?? []).filter(
@@ -365,10 +365,7 @@ function SidebarInner({
       : [
           { ...LAUNCHER_ITEM },
           ...moduleScreens,
-          ...(isAdmin
-            ? [{ to: "/admin", label: "Admin plateforme", icon: ShieldAlert }]
-            : []),
-        ].filter((item, idx, arr) => arr.findIndex((o) => o.to === item.to) === idx);
+    ].filter((item, idx, arr) => arr.findIndex((o) => o.to === item.to) === idx);
 
   return (
     <>
