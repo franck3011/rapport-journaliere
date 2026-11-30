@@ -285,7 +285,7 @@ function ReportsListPage() {
           <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-3xl">
             Rapports journaliers
           </h1>
-          <Button asChild size="sm" className="shrink-0 sm:hidden">
+          <Button asChild size="sm" className="shrink-0">
             <Link to="/reports/new" search={{}} aria-label="Nouveau rapport">
               <Plus className="h-4 w-4" />
             </Link>
@@ -347,12 +347,6 @@ function ReportsListPage() {
           )}
           <MonthlyReportButton monthKey={currentMonthKey} variant="outline" />
           <CombineRangeButton />
-          <Button asChild className="order-first w-full sm:order-none sm:w-auto">
-            <Link to="/reports/new" search={{}}>
-              <Plus className="h-4 w-4 mr-2" />
-              Nouveau rapport
-            </Link>
-          </Button>
         </div>
       </div>
 
