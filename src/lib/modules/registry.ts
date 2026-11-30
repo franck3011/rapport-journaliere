@@ -56,17 +56,6 @@ export type AppModule = {
 
 export const APP_MODULES: AppModule[] = [
   {
-    code: "ai-center",
-    retired: true,
-    name: "Centre IA",
-    description: "Équipe d'agents IA pilotée par un Orchestrateur pour produire des rapports contrôlés.",
-    icon: Bot,
-    tone: "bg-primary/10 text-primary",
-    entry: "/ai-center",
-    core: false,
-    screens: [{ to: "/ai-center", label: "Centre IA", icon: Bot }],
-  },
-  {
     code: "dashboard",
     name: "Tableau de bord",
     description:
@@ -172,22 +161,6 @@ export const APP_MODULES: AppModule[] = [
     screens: [{ to: "/documents", label: "Documents", icon: FolderOpen }],
   },
   {
-    code: "expenses",
-    retired: true,
-    name: "Notes de frais",
-    description:
-      "Dépenses professionnelles avec justificatif et validation hiérarchique.",
-    icon: Receipt,
-    tone: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
-    entry: "/expenses",
-    core: false,
-    screens: [
-      { to: "/expenses", label: "Mes notes de frais", icon: Receipt },
-      { to: "/expenses/new", label: "Nouvelle note", icon: FilePlus2 },
-      { to: "/expenses/validations", label: "À valider", icon: ShieldCheck },
-    ],
-  },
-  {
     code: "reports",
     name: "Rapports",
     description: "Rapports journaliers, validation hiérarchique et export PDF.",
@@ -205,7 +178,6 @@ export const APP_MODULES: AppModule[] = [
   },
   {
     code: "minutes",
-    retired: true,
     name: "Procès-verbaux",
     description: "Rédaction, signature et archivage des PV de réunion.",
     icon: FileSignature,
@@ -215,22 +187,7 @@ export const APP_MODULES: AppModule[] = [
     screens: [{ to: "/minutes", label: "Procès-verbaux", icon: FileSignature }],
   },
   {
-    code: "tasks",
-    retired: true,
-    name: "Tâches",
-    description: "Tâches assignées, échéances, priorités et suivi d'avancement.",
-    icon: ListChecks,
-    tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    entry: "/tasks",
-    core: false,
-    screens: [
-      { to: "/tasks", label: "Tâches", icon: ListChecks },
-      { to: "/tasks/new", label: "Nouvelle tâche", icon: FilePlus2 },
-    ],
-  },
-  {
     code: "leaves",
-    retired: true,
     name: "Congés & absences",
     description:
       "Demandes de congés, soldes, justificatifs, validations hiérarchiques et calendrier d'équipe.",

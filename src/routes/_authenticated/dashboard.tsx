@@ -145,14 +145,6 @@ function DashboardPage() {
               to="/reports/equipe"
             />
             <Tile
-              label="Mes tâches ouvertes"
-              value={data?.tasksOpen ?? 0}
-              hint={`${data?.tasksOverdue ?? 0} en retard`}
-              icon={ListChecks}
-              tone="text-emerald-500"
-              to="/tasks"
-            />
-            <Tile
               label="Mes congés en cours"
               value={data?.leavesPending ?? 0}
               hint={`${data?.leavesToApprove ?? 0} à valider pour moi`}
@@ -169,16 +161,6 @@ function DashboardPage() {
               icon={Receipt}
               tone="text-orange-500"
               to="/expenses/validations"
-            />
-            <Tile
-              label="Remboursements approuvés"
-              value={new Intl.NumberFormat("fr-FR").format(
-                data?.expensesApprovedAmount ?? 0,
-              )}
-              hint="Ce mois, en devise de saisie"
-              icon={Receipt}
-              tone="text-orange-500"
-              to="/expenses"
             />
             <Tile
               label="Documents accessibles"
