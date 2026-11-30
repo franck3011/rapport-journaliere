@@ -47,6 +47,8 @@ export type AppModule = {
   core: boolean;
   /** masqué du lanceur /apps (page système accessible ailleurs) */
   hiddenFromLauncher?: boolean;
+  /** réservé aux administrateurs de la plateforme */
+  adminOnly?: boolean;
   /** Module retiré de la navigation (pages et données conservées). */
   retired?: boolean;
   /** Affiché en raccourci permanent dans le menu latéral. */
@@ -159,6 +161,18 @@ export const APP_MODULES: AppModule[] = [
     entry: "/documents",
     core: false,
     screens: [{ to: "/documents", label: "Documents", icon: FolderOpen }],
+  },
+  {
+    code: "ai-center",
+    adminOnly: true,
+    name: "Centre IA",
+    description:
+      "Console technique : orchestrateur et agents qui produisent les rapports consolidés.",
+    icon: Bot,
+    tone: "bg-primary/10 text-primary",
+    entry: "/ai-center",
+    core: false,
+    screens: [{ to: "/ai-center", label: "Centre IA", icon: Bot }],
   },
   {
     code: "reports",
@@ -311,6 +325,7 @@ export function visibleModules(
   const disabled = new Set(disabledCodes ?? []);
   return APP_MODULES.filter((m) => {
     if (m.retired) return false;
+    if (m.adminOnly) return false;
     if (!m.core && disabled.has(m.code)) return false;
   const granted = toFeatureList(features);
   if (granted && granted.length > 0) {

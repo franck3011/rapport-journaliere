@@ -33,6 +33,8 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
 import { Route as VerifierCodeRouteImport } from './routes/verifier.$code'
+import { Route as AuthenticatedAiCenterIndexRouteImport } from './routes/_authenticated/ai-center.index'
+import { Route as AuthenticatedAiCenterIdRouteImport } from './routes/_authenticated/ai-center.$id'
 import { Route as AuthenticatedCompanyIndexRouteImport } from './routes/_authenticated/company.index'
 import { Route as AuthenticatedCompanyApplicationsRouteImport } from './routes/_authenticated/company.applications'
 import { Route as AuthenticatedCompanyHierarchieRouteImport } from './routes/_authenticated/company.hierarchie'
@@ -189,6 +191,17 @@ const VerifierCodeRoute = VerifierCodeRouteImport.update({
   id: '/verifier/$code',
   path: '/verifier/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAiCenterIndexRoute =
+  AuthenticatedAiCenterIndexRouteImport.update({
+    id: '/ai-center/',
+    path: '/ai-center/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAiCenterIdRoute = AuthenticatedAiCenterIdRouteImport.update({
+  id: '/ai-center/$id',
+  path: '/ai-center/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCompanyIndexRoute =
   AuthenticatedCompanyIndexRouteImport.update({
@@ -427,6 +440,7 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/share/$token': typeof ShareTokenRoute
   '/verifier/$code': typeof VerifierCodeRoute
+  '/ai-center/$id': typeof AuthenticatedAiCenterIdRoute
   '/company/applications': typeof AuthenticatedCompanyApplicationsRoute
   '/company/hierarchie': typeof AuthenticatedCompanyHierarchieRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -446,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/reports/direction': typeof AuthenticatedReportsDirectionRoute
   '/reports/equipe': typeof AuthenticatedReportsEquipeRoute
   '/reports/new': typeof AuthenticatedReportsNewRoute
+  '/ai-center/': typeof AuthenticatedAiCenterIndexRoute
   '/company/': typeof AuthenticatedCompanyIndexRoute
   '/documents/': typeof AuthenticatedDocumentsIndexRoute
   '/leaves/': typeof AuthenticatedLeavesIndexRoute
@@ -487,6 +502,7 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/share/$token': typeof ShareTokenRoute
   '/verifier/$code': typeof VerifierCodeRoute
+  '/ai-center/$id': typeof AuthenticatedAiCenterIdRoute
   '/company/applications': typeof AuthenticatedCompanyApplicationsRoute
   '/company/hierarchie': typeof AuthenticatedCompanyHierarchieRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -504,6 +520,7 @@ export interface FileRoutesByTo {
   '/reports/direction': typeof AuthenticatedReportsDirectionRoute
   '/reports/equipe': typeof AuthenticatedReportsEquipeRoute
   '/reports/new': typeof AuthenticatedReportsNewRoute
+  '/ai-center': typeof AuthenticatedAiCenterIndexRoute
   '/company': typeof AuthenticatedCompanyIndexRoute
   '/documents': typeof AuthenticatedDocumentsIndexRoute
   '/leaves': typeof AuthenticatedLeavesIndexRoute
@@ -549,6 +566,7 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/share/$token': typeof ShareTokenRoute
   '/verifier/$code': typeof VerifierCodeRoute
+  '/_authenticated/ai-center/$id': typeof AuthenticatedAiCenterIdRoute
   '/_authenticated/company/applications': typeof AuthenticatedCompanyApplicationsRoute
   '/_authenticated/company/hierarchie': typeof AuthenticatedCompanyHierarchieRoute
   '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
@@ -568,6 +586,7 @@ export interface FileRoutesById {
   '/_authenticated/reports/direction': typeof AuthenticatedReportsDirectionRoute
   '/_authenticated/reports/equipe': typeof AuthenticatedReportsEquipeRoute
   '/_authenticated/reports/new': typeof AuthenticatedReportsNewRoute
+  '/_authenticated/ai-center/': typeof AuthenticatedAiCenterIndexRoute
   '/_authenticated/company/': typeof AuthenticatedCompanyIndexRoute
   '/_authenticated/documents/': typeof AuthenticatedDocumentsIndexRoute
   '/_authenticated/leaves/': typeof AuthenticatedLeavesIndexRoute
@@ -613,6 +632,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/share/$token'
     | '/verifier/$code'
+    | '/ai-center/$id'
     | '/company/applications'
     | '/company/hierarchie'
     | '/documents/$id'
@@ -632,6 +652,7 @@ export interface FileRouteTypes {
     | '/reports/direction'
     | '/reports/equipe'
     | '/reports/new'
+    | '/ai-center/'
     | '/company/'
     | '/documents/'
     | '/leaves/'
@@ -673,6 +694,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/share/$token'
     | '/verifier/$code'
+    | '/ai-center/$id'
     | '/company/applications'
     | '/company/hierarchie'
     | '/documents/$id'
@@ -690,6 +712,7 @@ export interface FileRouteTypes {
     | '/reports/direction'
     | '/reports/equipe'
     | '/reports/new'
+    | '/ai-center'
     | '/company'
     | '/documents'
     | '/leaves'
@@ -734,6 +757,7 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/share/$token'
     | '/verifier/$code'
+    | '/_authenticated/ai-center/$id'
     | '/_authenticated/company/applications'
     | '/_authenticated/company/hierarchie'
     | '/_authenticated/documents/$id'
@@ -753,6 +777,7 @@ export interface FileRouteTypes {
     | '/_authenticated/reports/direction'
     | '/_authenticated/reports/equipe'
     | '/_authenticated/reports/new'
+    | '/_authenticated/ai-center/'
     | '/_authenticated/company/'
     | '/_authenticated/documents/'
     | '/_authenticated/leaves/'
@@ -961,6 +986,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/verifier/$code'
       preLoaderRoute: typeof VerifierCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/ai-center/': {
+      id: '/_authenticated/ai-center/'
+      path: '/ai-center'
+      fullPath: '/ai-center/'
+      preLoaderRoute: typeof AuthenticatedAiCenterIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai-center/$id': {
+      id: '/_authenticated/ai-center/$id'
+      path: '/ai-center/$id'
+      fullPath: '/ai-center/$id'
+      preLoaderRoute: typeof AuthenticatedAiCenterIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/company/': {
       id: '/_authenticated/company/'
@@ -1302,6 +1341,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlansRoute: typeof AuthenticatedPlansRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedUsageRoute: typeof AuthenticatedUsageRoute
+  AuthenticatedAiCenterIdRoute: typeof AuthenticatedAiCenterIdRoute
   AuthenticatedDocumentsIdRoute: typeof AuthenticatedDocumentsIdRoute
   AuthenticatedLeavesCalendrierRoute: typeof AuthenticatedLeavesCalendrierRoute
   AuthenticatedLeavesNewRoute: typeof AuthenticatedLeavesNewRoute
@@ -1318,6 +1358,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReportsDirectionRoute: typeof AuthenticatedReportsDirectionRoute
   AuthenticatedReportsEquipeRoute: typeof AuthenticatedReportsEquipeRoute
   AuthenticatedReportsNewRoute: typeof AuthenticatedReportsNewRoute
+  AuthenticatedAiCenterIndexRoute: typeof AuthenticatedAiCenterIndexRoute
   AuthenticatedDocumentsIndexRoute: typeof AuthenticatedDocumentsIndexRoute
   AuthenticatedLeavesIndexRoute: typeof AuthenticatedLeavesIndexRoute
   AuthenticatedMailIndexRoute: typeof AuthenticatedMailIndexRoute
@@ -1340,6 +1381,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlansRoute: AuthenticatedPlansRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedUsageRoute: AuthenticatedUsageRoute,
+  AuthenticatedAiCenterIdRoute: AuthenticatedAiCenterIdRoute,
   AuthenticatedDocumentsIdRoute: AuthenticatedDocumentsIdRoute,
   AuthenticatedLeavesCalendrierRoute: AuthenticatedLeavesCalendrierRoute,
   AuthenticatedLeavesNewRoute: AuthenticatedLeavesNewRoute,
@@ -1356,6 +1398,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReportsDirectionRoute: AuthenticatedReportsDirectionRoute,
   AuthenticatedReportsEquipeRoute: AuthenticatedReportsEquipeRoute,
   AuthenticatedReportsNewRoute: AuthenticatedReportsNewRoute,
+  AuthenticatedAiCenterIndexRoute: AuthenticatedAiCenterIndexRoute,
   AuthenticatedDocumentsIndexRoute: AuthenticatedDocumentsIndexRoute,
   AuthenticatedLeavesIndexRoute: AuthenticatedLeavesIndexRoute,
   AuthenticatedMailIndexRoute: AuthenticatedMailIndexRoute,

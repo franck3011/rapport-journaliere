@@ -93,7 +93,7 @@ function CompanyApplicationsPage() {
       )}
 
       <div className="space-y-3">
-        {APP_MODULES.filter((m) => !m.hiddenFromLauncher && !m.retired).map((m) => {
+        {APP_MODULES.filter((m) => !m.hiddenFromLauncher && !m.retired && !m.adminOnly).map((m) => {
           const Icon = m.icon;
           const enabled = m.core || !disabled.has(m.code);
           return (
