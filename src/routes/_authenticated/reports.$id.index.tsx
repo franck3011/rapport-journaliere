@@ -1,3 +1,4 @@
+import { CompanyLogo } from "@/components/CompanyLogo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -474,7 +475,7 @@ export function ReportDetailPage({
 
       <div className="border-b border-border pb-4">
         <div className="flex items-center justify-between gap-4 mb-3">
-          <img src="/logo-mbc.png" alt="Logo MBC" className="h-14 w-auto" />
+          <CompanyLogo className="h-14 w-auto" />
           <div className="text-sm text-primary font-medium">
             {r.created_at ? `${new Date(r.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ` : ""}{formatLongDate(r.report_date)}
           </div>

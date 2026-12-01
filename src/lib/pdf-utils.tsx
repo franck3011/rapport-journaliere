@@ -17,7 +17,7 @@ const REPORT_LOGO_URL = () => {
   // Priorite au logo de l'entreprise ; repli sur le logo DailyBrief.
   const company = getBrandingLogo();
   if (company) return company;
-  return `${typeof window !== "undefined" ? window.location.origin : ""}/logo-mbc.png`;
+  return `${typeof window !== "undefined" ? window.location.origin : ""}/favicon-dailybrief.png`;
 };
 import type { ApprovalEntry, LoadedReport } from "./reports.types";
 import { REPORT_STATUS_LABEL, levelLabel } from "./reports.types";

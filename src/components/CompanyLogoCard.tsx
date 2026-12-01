@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Building2, Loader2, Trash2, Upload } from "lucide-react";
 import { getMyCompanyBranding, setCompanyLogo } from "@/lib/branding.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { setBrandingLogo } from "@/lib/branding";
 
 /**
  * Identité visuelle de l'entreprise : le logo qui apparaît sur tous les
@@ -26,7 +27,8 @@ export function CompanyLogoCard() {
 
   const save = useMutation({
     mutationFn: (logoUrl: string | null) => setFn({ data: { logoUrl } }),
-    onSuccess: async () => {
+    onSuccess: async (_data, logoUrl) => {
+      setBrandingLogo(logoUrl as string | null);
       toast.success("Logo mis à jour");
       await qc.invalidateQueries({ queryKey: ["company-branding"] });
     },
