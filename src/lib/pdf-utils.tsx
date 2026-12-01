@@ -1,4 +1,4 @@
-import { getBrandingLogo } from "@/lib/branding";
+import { getBrandingLogo, getBrandingLetterhead } from "@/lib/branding";
 import { parseDescription, columnWidths } from "@/lib/table-block";
 import "./buffer-polyfill";
 import {
@@ -255,6 +255,20 @@ function ReportPdfDocument({
           </View>
           <Text style={styles.title}>{report.title}</Text>
           <Text style={styles.author}>Par {report.author_name}</Text>
+              {(() => {
+                const head = getBrandingLetterhead();
+                const lines = [head.address, head.phone, head.email, head.website, head.legalId]
+                  .map((v) => String(v ?? "").trim())
+                  .filter(Boolean);
+                if (lines.length === 0) return null;
+                return (
+                  <View style={{ marginTop: 8 }}>
+                    {lines.map((line, i) => (
+                      <Text key={i} style={{ fontSize: 8, color: "#4b5563" }}>{line}</Text>
+                    ))}
+                  </View>
+                );
+              })()}
         </View>
         )}
 

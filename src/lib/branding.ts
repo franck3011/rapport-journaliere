@@ -14,3 +14,21 @@ export function setBrandingLogo(url: string | null): void {
 export function getBrandingLogo(): string | null {
   return companyLogo;
 }
+
+export type LetterheadCache = {
+  address?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  legalId?: string;
+};
+
+let companyLetterhead: LetterheadCache = {};
+
+export function setBrandingLetterhead(value: LetterheadCache | null): void {
+  companyLetterhead = value ?? {};
+}
+
+export function getBrandingLetterhead(): LetterheadCache {
+  return companyLetterhead;
+}

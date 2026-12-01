@@ -12,6 +12,14 @@ export type CompanyBranding = {
   companyName: string | null;
   logoUrl: string | null;
   isOwner: boolean;
+  /** papier en-tête affiché sur les documents */
+  letterhead: {
+    address?: string;
+    phone?: string;
+    email?: string;
+    website?: string;
+    legalId?: string;
+  };
 };
 
 
@@ -26,7 +34,7 @@ export type CompanyBranding = {
 async function resolveCompany(supabase: any, userId: string): Promise<any | null> {
   const { data: owned } = await supabase
     .from("companies")
-    .select("id, name, logo_url, owner_id")
+    .select("id, name, logo_url, owner_id, letterhead")
     .eq("owner_id", userId)
     .order("created_at", { ascending: true })
     .limit(1);
@@ -43,7 +51,7 @@ async function resolveCompany(supabase: any, userId: string): Promise<any | null
 
   const { data: company } = await supabase
     .from("companies")
-    .select("id, name, logo_url, owner_id")
+    .select("id, name, logo_url, owner_id, letterhead")
     .eq("id", companyId)
     .maybeSingle();
   return company ?? null;
@@ -53,6 +61,7 @@ const EMPTY: CompanyBranding = {
   companyName: null,
   logoUrl: null,
   isOwner: false,
+  letterhead: {},
 };
 
 export const getMyCompanyBranding = createServerFn({ method: "GET" })
@@ -68,7 +77,8 @@ export const getMyCompanyBranding = createServerFn({ method: "GET" })
       companyId: company.id,
       companyName: company.name ?? null,
       logoUrl: company.logo_url ?? null,
-      isOwner: company.owner_id === userId,
+    isOwner: company.owner_id === userId,
+    letterhead: (company.letterhead ?? {}) as any,
     };
   });
 
@@ -94,6 +104,37 @@ export const setCompanyLogo = createServerFn({ method: "POST" })
     const { error } = await supabase
       .from("companies")
       .update({ logo_url: data.logoUrl })
+      .eq("id", company.id);
+    if (error) throw new Error(error.message);
+
+    return { ok: true };
+  });
+
+const LetterheadInput = z.object({
+  address: z.string().trim().max(300).optional().default(""),
+  phone: z.string().trim().max(40).optional().default(""),
+  email: z.string().trim().max(120).optional().default(""),
+  website: z.string().trim().max(120).optional().default(""),
+  legalId: z.string().trim().max(80).optional().default(""),
+});
+
+/** Papier en-tête : réservé au propriétaire, comme le logo. */
+export const setCompanyLetterhead = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => LetterheadInput.parse(data))
+  .handler(async ({ data, context }) => {
+    const supabase: any = context.supabase;
+    const userId: string = context.userId;
+
+    const company = await resolveCompany(supabase, userId);
+    if (!company) throw new Error("Vous devez appartenir à une entreprise.");
+    if (company.owner_id !== userId) {
+      throw new Error("Seul le propriétaire de l'entreprise peut modifier l'en-tête.");
+    }
+
+    const { error } = await supabase
+      .from("companies")
+      .update({ letterhead: data })
       .eq("id", company.id);
     if (error) throw new Error(error.message);
 
