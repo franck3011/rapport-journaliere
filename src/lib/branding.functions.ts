@@ -14,6 +14,40 @@ export type CompanyBranding = {
   isOwner: boolean;
 };
 
+
+/**
+ * Résout l'entreprise de l'utilisateur de façon DÉTERMINISTE.
+ *
+ * `maybeSingle()` échoue silencieusement quand un utilisateur appartient à
+ * plusieurs entreprises : on préfère donc explicitement celle qu'il possède,
+ * sinon la plus ancienne adhésion. Sans cet ordre, deux comptes pouvaient
+ * afficher l'identité d'une autre entreprise.
+ */
+async function resolveCompany(supabase: any, userId: string): Promise<any | null> {
+  const { data: owned } = await supabase
+    .from("companies")
+    .select("id, name, logo_url, owner_id")
+    .eq("owner_id", userId)
+    .order("created_at", { ascending: true })
+    .limit(1);
+  if (owned && owned[0]) return owned[0];
+
+  const { data: memberships } = await supabase
+    .from("company_members")
+    .select("company_id, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true })
+    .limit(1);
+  const companyId = memberships?.[0]?.company_id;
+  if (!companyId) return null;
+
+  const { data: company } = await supabase
+    .from("companies")
+    .select("id, name, logo_url, owner_id")
+    .eq("id", companyId)
+    .maybeSingle();
+  return company ?? null;
+}
 const EMPTY: CompanyBranding = {
   companyId: null,
   companyName: null,
@@ -27,20 +61,9 @@ export const getMyCompanyBranding = createServerFn({ method: "GET" })
     const supabase: any = context.supabase;
     const userId: string = context.userId;
 
-    const { data: mem } = await supabase
-      .from("company_members")
-      .select("company_id")
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (!mem?.company_id) return EMPTY;
-
-    const { data: company } = await supabase
-      .from("companies")
-      .select("id, name, logo_url, owner_id")
-      .eq("id", mem.company_id)
-      .maybeSingle();
+    // Résolution déterministe : propriétaire d'abord, sinon adhésion la plus ancienne.
+    const company = await resolveCompany(supabase, userId);
     if (!company) return EMPTY;
-
     return {
       companyId: company.id,
       companyName: company.name ?? null,
@@ -62,26 +85,16 @@ export const setCompanyLogo = createServerFn({ method: "POST" })
     const supabase: any = context.supabase;
     const userId: string = context.userId;
 
-    const { data: mem } = await supabase
-      .from("company_members")
-      .select("company_id")
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (!mem?.company_id) throw new Error("Vous devez appartenir à une entreprise.");
-
-    const { data: company } = await supabase
-      .from("companies")
-      .select("owner_id")
-      .eq("id", mem.company_id)
-      .maybeSingle();
-    if (company?.owner_id !== userId) {
+    const company = await resolveCompany(supabase, userId);
+    if (!company) throw new Error("Vous devez appartenir à une entreprise.");
+    if (company.owner_id !== userId) {
       throw new Error("Seul le propriétaire de l'entreprise peut changer le logo.");
     }
 
     const { error } = await supabase
       .from("companies")
       .update({ logo_url: data.logoUrl })
-      .eq("id", mem.company_id);
+      .eq("id", company.id);
     if (error) throw new Error(error.message);
 
     return { ok: true };
