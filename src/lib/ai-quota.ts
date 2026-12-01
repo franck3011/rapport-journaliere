@@ -32,6 +32,18 @@ export async function assertAiQuota(supabase: AiQuotaClient): Promise<void> {
   const { data, error } = await supabase.rpc("consume_ai_usage_event");
 
   if (error) {
+    // La fonction SQL n'existe pas encore (migration non appliquée) : on ne
+    // bloque pas l'IA pour autant. Le quota redeviendra effectif dès que
+    // consume_ai_usage_event sera créée en base.
+    const missing = /could not find the function|does not exist|42883|schema cache/i.test(
+      error.message,
+    );
+    if (missing) {
+      console.warn(
+        "[ai-quota] quota non appliqué en base — exécutez la migration 20261201120000_security_hardening.sql",
+      );
+      return;
+    }
     console.error("[ai-quota] consommation indisponible :", error.message);
     throw new AiQuotaUnavailableError();
   }
