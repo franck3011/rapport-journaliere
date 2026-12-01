@@ -1,13 +1,26 @@
 /* Service worker DailyBrief.
  *
- * Stratégie choisie pour ne JAMAIS servir une version périmée de l'application :
- *  - navigation (pages) : réseau d'abord, cache seulement en cas de coupure ;
- *  - fichiers /assets/ (noms hachés) : cache d'abord, ils ne changent jamais ;
- *  - requêtes non-GET (enregistrements) : jamais interceptées, toujours réseau
- *    (la file d'attente hors-ligne de l'application prend le relais).
+ *  - Les fichiers statiques hachés sont mis en cache.
+ *  - Seules les pages publiques explicitement autorisées peuvent être mises en cache.
+ *  - Les pages privées ne sont jamais conservées hors ligne.
+ *  - Les requêtes d'écriture ne sont jamais interceptées.
  */
-const VERSION = "v2";
-const CACHE = `dailybrief-${VERSION}`;
+const VERSION = "v3";
+const CACHE = "dailybrief-" + VERSION;
+const PUBLIC_NAVIGATION_PATHS = new Set(["/", "/legal/privacy", "/legal/terms"]);
+
+function offlineResponse() {
+  return new Response(
+    "<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Hors connexion</title><body style=\"font-family:system-ui;padding:40px;text-align:center\"><h1>Hors connexion</h1><p>Reconnectez-vous pour ouvrir cette page. Vos rapports en attente seront envoyés au retour du réseau.</p></body>",
+    {
+      status: 503,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+      },
+    },
+  );
+}
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -17,7 +30,11 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith("dailybrief-") && key !== CACHE)
+          .map((key) => caches.delete(key)),
+      );
       await self.clients.claim();
     })(),
   );
@@ -31,39 +48,47 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  // Fichiers statiques hachés : immuables, on peut les servir depuis le cache.
+  // Les assets nommés par hash sont publics et immuables.
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(
-      caches.match(request).then((cached) => {
+      (async () => {
+        const cache = await caches.open(CACHE);
+        const cached = await cache.match(request);
         if (cached) return cached;
-        return fetch(request).then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
-          return response;
-        });
-      }),
+
+        const response = await fetch(request);
+        if (response.ok && response.type === "basic") {
+          await cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      })(),
     );
     return;
   }
 
-  // Pages : le réseau fait foi ; le cache ne sert qu'en cas de coupure.
   if (request.mode === "navigate") {
+    const publicNavigation = PUBLIC_NAVIGATION_PATHS.has(url.pathname);
     event.respondWith(
       (async () => {
         try {
           const response = await fetch(request);
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          const cacheControl = response.headers.get("cache-control") ?? "";
+          if (
+            publicNavigation &&
+            response.ok &&
+            !/private|no-store/i.test(cacheControl)
+          ) {
+            const cache = await caches.open(CACHE);
+            await cache.put(request, response.clone()).catch(() => {});
+          }
           return response;
         } catch {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          const root = await caches.match("/");
-          if (root) return root;
-          return new Response(
-            "<!doctype html><meta charset='utf-8'><title>Hors connexion</title><body style=\"font-family:system-ui;padding:40px;text-align:center\"><h1>Hors connexion</h1><p>Cette page n'a pas encore été visitée. Reconnectez-vous et réessayez.</p></body>",
-            { status: 503, headers: { "content-type": "text/html; charset=utf-8" } },
-          );
+          // Ne jamais servir une ancienne page authentifiée depuis le cache.
+          if (publicNavigation) {
+            const cached = await caches.match(request);
+            if (cached) return cached;
+          }
+          return offlineResponse();
         }
       })(),
     );

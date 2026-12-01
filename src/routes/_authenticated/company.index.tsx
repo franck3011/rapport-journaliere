@@ -3,7 +3,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import {
   getMyCompany,
   createCompany,
@@ -54,7 +53,7 @@ function todayISO(): string {
 }
 
 const searchSchema = z.object({
-  date: fallback(z.string(), todayISO()).default(todayISO()),
+  date: z.string().catch(todayISO()).default(todayISO()),
 });
 
 export const Route = createFileRoute("/_authenticated/company/")({
@@ -73,7 +72,7 @@ export const Route = createFileRoute("/_authenticated/company/")({
       },
     ],
   }),
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: searchSchema,
   component: CompanyPage,
 });
 

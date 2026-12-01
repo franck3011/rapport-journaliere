@@ -145,7 +145,7 @@ function AuthenticatedLayout() {
         </main>
         <ErrorLogger />
         <AgentOrb />
-        <OfflineFlush />
+        <OfflineFlush userId={user.id} />
         <ServiceWorkerSetup />
         <BrandingLoader />
         <CompanyGuard />
@@ -230,7 +230,7 @@ function AuthenticatedLayout() {
         </main>
         <ErrorLogger />
         <AgentOrb />
-        <OfflineFlush />
+        <OfflineFlush userId={user.id} />
         <ServiceWorkerSetup />
         <BrandingLoader />
         <CompanyGuard />

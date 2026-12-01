@@ -1,4 +1,5 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
@@ -20,14 +21,22 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 
 /**
  * Ajoute les en-têtes de sécurité HTTP standard sur toutes les réponses.
- * On volontairement N'ajoute PAS X-Frame-Options: DENY ni CSP frame-ancestors 'none'
- * pour rester compatible avec la preview Lovable qui charge l'app en iframe.
+ * La preview Lovable doit pouvoir intégrer l'application dans une iframe.
  */
 const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
   const response = await next();
   const res = response as unknown as { headers?: Headers };
   if (!res.headers || typeof res.headers.set !== "function") return response;
   const h = res.headers;
+  const request = getRequest();
+  const pathname = request ? new URL(request.url).pathname : "";
+  const cacheablePublicPaths = new Set(["/", "/legal/privacy", "/legal/terms"]);
+
+  // Les données privées, les API et les pages avec jeton ne sont jamais mises en cache.
+  if (!cacheablePublicPaths.has(pathname)) {
+    h.set("Cache-Control", "private, no-store, max-age=0");
+  }
+
   // Empêche le sniff MIME côté navigateur
   if (!h.has("x-content-type-options")) h.set("X-Content-Type-Options", "nosniff");
   // Ne divulgue pas l'URL complète en cross-origin

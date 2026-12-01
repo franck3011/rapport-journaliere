@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
 
 // Synthèse vocale — Google Gemini (modèle TTS).
 // Découplé de Lovable : seule GEMINI_API_KEY est nécessaire.
@@ -9,6 +8,16 @@ import { createClient } from "@supabase/supabase-js";
 const MAX_TEXT_LEN = 4000;
 const TTS_MODEL = "gemini-2.5-flash-preview-tts";
 const SAMPLE_RATE = 24000;
+type GeminiTtsResponse = {
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{
+        inlineData?: { data?: string };
+        inline_data?: { data?: string };
+      }>;
+    };
+  }>;
+};
 
 /** Voix legacy (celles exposées par l'ancien gateway) → voix Gemini. */
 const VOICE_MAP: Record<string, string> = {
@@ -23,7 +32,10 @@ const VOICE_MAP: Record<string, string> = {
 const jsonError = (status: number, error: string) =>
   new Response(JSON.stringify({ error }), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+    },
   });
 
 /** En-tête WAV (RIFF) pour du PCM 16 bits mono. */
@@ -51,32 +63,13 @@ export const Route = createFileRoute("/api/public/ai/speak")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const authHeader = request.headers.get("authorization");
-        if (!authHeader?.startsWith("Bearer ")) {
-          return jsonError(401, "Authentification requise");
-        }
-        const token = authHeader.slice("Bearer ".length).trim();
-        if (!token || token.split(".").length !== 3) {
-          return jsonError(401, "Jeton invalide");
-        }
+        const { authenticateAiRequest, consumeAiQuota } = await import("@/lib/ai-http-auth.server");
+        const auth = await authenticateAiRequest(request);
+        if (!auth.ok) return auth.response;
 
-        const SUPABASE_URL = process.env.SUPABASE_URL;
-        const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
-        if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-          return jsonError(500, "Configuration backend manquante");
-        }
-
-        const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-          auth: {
-            storage: undefined,
-            persistSession: false,
-            autoRefreshToken: false,
-          },
-        });
-        const { data: claimsData, error: claimsError } =
-          await supabase.auth.getClaims(token);
-        if (claimsError || !claimsData?.claims?.sub) {
-          return jsonError(401, "Session invalide ou expirée");
+        const contentLength = Number(request.headers.get("content-length") ?? 0);
+        if (Number.isFinite(contentLength) && contentLength > 64 * 1024) {
+          return jsonError(413, "Requête trop volumineuse");
         }
 
         const apiKey = process.env.GEMINI_API_KEY;
@@ -105,6 +98,9 @@ export const Route = createFileRoute("/api/public/ai/speak")({
 
         const voiceName = VOICE_MAP[String(body.voice ?? "alloy")] ?? "Kore";
 
+        const quotaError = await consumeAiQuota(auth.supabase);
+        if (quotaError) return quotaError;
+
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
@@ -131,9 +127,9 @@ export const Route = createFileRoute("/api/public/ai/speak")({
           );
         }
 
-        const json = (await res.json()) as any;
+        const json = (await res.json()) as GeminiTtsResponse;
         const b64 = json?.candidates?.[0]?.content?.parts?.find(
-          (p: any) => p?.inlineData?.data ?? p?.inline_data?.data,
+          (part) => part.inlineData?.data ?? part.inline_data?.data,
         );
         const pcmB64: string | undefined = b64?.inlineData?.data ?? b64?.inline_data?.data;
         if (!pcmB64) return jsonError(502, "Réponse audio invalide");

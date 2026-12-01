@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { upsertReport } from "@/lib/reports.functions";
+import type { ReportInputData } from "@/lib/reports.functions";
 import { extractReportFromPdf } from "@/lib/ai.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { validateUpload, buildSafeStoragePath } from "@/lib/upload-validation";
@@ -252,7 +253,7 @@ export function ReportForm({
     }
   }
 
-  let pendingPayload: any = null;
+  let pendingPayload: ReportInputData | null = null;
 
   const saveMut = useMutation({
     mutationFn: async () => {
@@ -336,14 +337,28 @@ export function ReportForm({
         params: { id: res.id },
       });
     },
-    onError: (e: any) => {
-      // Pas de réseau : on garde le rapport sur l'appareil au lieu de le perdre.
+    onError: async (e: any) => {
+      // Pas de réseau : le rapport est lié à la session qui l'a créé.
       if (isOfflineError(e) && pendingPayload) {
-        enqueueReport(pendingPayload);
-        toast.warning(
-          "Pas de réseau : rapport conservé sur cet appareil. Il sera envoyé automatiquement au retour de la connexion.",
-        );
-        return;
+        try {
+          const { data } = await supabase.auth.getSession();
+          const userId = data.session?.user.id;
+          if (!userId) {
+            toast.error("Session introuvable : le rapport n'a pas pu être mis en attente.");
+            return;
+          }
+          if (!enqueueReport(userId, pendingPayload)) {
+            toast.error("Le rapport n'a pas pu être conservé sur cet appareil.");
+            return;
+          }
+          toast.warning(
+            "Pas de réseau : rapport conservé pour ce compte. Il sera envoyé à sa prochaine connexion.",
+          );
+          return;
+        } catch {
+          toast.error("Le rapport n'a pas pu être conservé sur cet appareil.");
+          return;
+        }
       }
       toast.error(e?.message ?? "Enregistrement impossible");
     },

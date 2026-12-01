@@ -72,7 +72,8 @@ const reportInputSchema = z.object({
   budget_lines: z.array(budgetLineSchema).default([]),
 });
 
-type ReportInput = z.infer<typeof reportInputSchema>;
+export type ReportInput = z.infer<typeof reportInputSchema>;
+export type ReportInputData = z.input<typeof reportInputSchema>;
 
 function docFieldsOf(data: ReportInput) {
   return {

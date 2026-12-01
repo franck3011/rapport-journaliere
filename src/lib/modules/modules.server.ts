@@ -88,7 +88,11 @@ export async function assertModuleEnabled(
   code: string,
 ): Promise<string> {
   const state = await loadModuleState(supabase, userId);
-  if (!state.companyId) throw new Error("Vous devez appartenir à une entreprise");
+  if (!state.companyId) {
+    throw new Error(
+      "Cette application nécessite une entreprise. Créez-en une ou faites-vous inviter depuis votre profil.",
+    );
+  }
   if (state.disabled.includes(code))
     throw new Error("Cette application est désactivée pour votre entreprise");
 

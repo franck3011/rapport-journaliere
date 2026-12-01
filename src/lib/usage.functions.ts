@@ -15,7 +15,7 @@ export type UsageMetrics = {
   errors24h: number;
 };
 
-async function assertAdmin(userId: string): Promise<void> {
+async function assertAdmin(userId: string, claims?: { aal?: string }): Promise<void> {
   const { supabaseAdmin: raw } = await import("@/integrations/supabase/client.server");
   const admin: any = raw;
   const { data } = await admin
@@ -24,12 +24,13 @@ async function assertAdmin(userId: string): Promise<void> {
     .eq("user_id", userId)
     .maybeSingle();
   if (!data) throw new Error("Accès réservé aux administrateurs de la plateforme.");
+  if (claims?.aal !== "aal2") throw new Error("2FA requise pour consulter les métriques globales.");
 }
 
 export const getUsageMetrics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<UsageMetrics> => {
-    await assertAdmin(context.userId);
+    await assertAdmin(context.userId, context.claims);
     const { supabaseAdmin: raw } = await import("@/integrations/supabase/client.server");
     const admin: any = raw;
 

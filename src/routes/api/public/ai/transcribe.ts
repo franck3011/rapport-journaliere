@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
 
 // Transcription audio — Google Gemini (generateContent avec audio inline).
 // Découplé de Lovable : seule GEMINI_API_KEY est nécessaire.
 
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // 10 MB
+type GeminiTranscriptionResponse = {
+  candidates?: Array<{
+    content?: { parts?: Array<{ text?: unknown }> };
+  }>;
+};
 // gemini-2.5-flash n'est plus ouvert aux nouveaux comptes (404) ; on essaie la
 // chaîne suivante dans l'ordre jusqu'à obtenir une transcription.
 const TRANSCRIBE_MODELS = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
@@ -12,40 +16,23 @@ const TRANSCRIBE_MODELS = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-
 const jsonError = (status: number, error: string) =>
   new Response(JSON.stringify({ error }), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+    },
   });
 
 export const Route = createFileRoute("/api/public/ai/transcribe")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        // --- AuthN: require a valid Supabase Bearer token ---
-        const authHeader = request.headers.get("authorization");
-        if (!authHeader?.startsWith("Bearer ")) {
-          return jsonError(401, "Authentification requise");
-        }
-        const token = authHeader.slice("Bearer ".length).trim();
-        if (!token || token.split(".").length !== 3) {
-          return jsonError(401, "Jeton invalide");
-        }
+        const { authenticateAiRequest, consumeAiQuota } = await import("@/lib/ai-http-auth.server");
+        const auth = await authenticateAiRequest(request);
+        if (!auth.ok) return auth.response;
 
-        const SUPABASE_URL = process.env.SUPABASE_URL;
-        const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
-        if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-          return jsonError(500, "Configuration backend manquante");
-        }
-
-        const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-          auth: {
-            storage: undefined,
-            persistSession: false,
-            autoRefreshToken: false,
-          },
-        });
-        const { data: claimsData, error: claimsError } =
-          await supabase.auth.getClaims(token);
-        if (claimsError || !claimsData?.claims?.sub) {
-          return jsonError(401, "Session invalide ou expirée");
+        const contentLength = Number(request.headers.get("content-length") ?? 0);
+        if (Number.isFinite(contentLength) && contentLength > MAX_AUDIO_BYTES + 1024 * 1024) {
+          return jsonError(413, "Fichier audio trop volumineux (max 10 Mo)");
         }
 
         const apiKey = process.env.GEMINI_API_KEY;
@@ -61,6 +48,9 @@ export const Route = createFileRoute("/api/public/ai/transcribe")({
         if (file.size > MAX_AUDIO_BYTES) {
           return jsonError(413, "Fichier audio trop volumineux (max 10 Mo)");
         }
+
+        const quotaError = await consumeAiQuota(auth.supabase);
+        if (quotaError) return quotaError;
 
         const buffer = Buffer.from(await file.arrayBuffer());
         const base64 = buffer.toString("base64");
@@ -101,10 +91,10 @@ export const Route = createFileRoute("/api/public/ai/transcribe")({
             continue;
           }
 
-          const json = (await res.json()) as any;
+          const json = (await res.json()) as GeminiTranscriptionResponse;
           const parts = json?.candidates?.[0]?.content?.parts ?? [];
           text = parts
-            .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
+            .map((part) => (typeof part.text === "string" ? part.text : ""))
             .join("")
             .trim();
           if (text) break;
@@ -115,7 +105,10 @@ export const Route = createFileRoute("/api/public/ai/transcribe")({
         }
 
         return new Response(JSON.stringify({ text }), {
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            "cache-control": "no-store",
+          },
         });
       },
     },

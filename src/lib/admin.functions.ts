@@ -520,9 +520,7 @@ export const listPendingPlanRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }: any): Promise<any[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (!(await isPlatformAdmin(context.userId))) {
-      throw new Error("Accès réservé aux administrateurs de la plateforme.");
-    }
+    await assertAdmin(context.userId, context.claims);
     const admin: any = supabaseAdmin;
 
     // Pas de jointure nommée : le nom de la contrainte peut varier selon la base,
@@ -575,9 +573,7 @@ export const activatePendingPlan = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }: any): Promise<{ ok: true; planName: string }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (!(await isPlatformAdmin(context.userId))) {
-      throw new Error("Accès réservé aux administrateurs de la plateforme.");
-    }
+    await assertAdmin(context.userId, context.claims);
     const admin: any = supabaseAdmin;
 
     const { data: company } = await admin
@@ -626,9 +622,7 @@ export const activateMyPendingPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }: any): Promise<{ ok: true; planName: string }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (!(await isPlatformAdmin(context.userId))) {
-      throw new Error("Accès réservé aux administrateurs de la plateforme.");
-    }
+    await assertAdmin(context.userId, context.claims);
     const admin: any = supabaseAdmin;
 
     const { data: mem } = await admin

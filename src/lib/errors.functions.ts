@@ -50,7 +50,7 @@ export const logClientError = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-async function assertPlatformAdmin(userId: string): Promise<void> {
+async function assertPlatformAdmin(userId: string, claims?: { aal?: string }): Promise<void> {
   const { supabaseAdmin: adminRaw } = await import("@/integrations/supabase/client.server");
   const supabaseAdmin: any = adminRaw;
   const { data } = await supabaseAdmin
@@ -59,12 +59,13 @@ async function assertPlatformAdmin(userId: string): Promise<void> {
     .eq("user_id", userId)
     .maybeSingle();
   if (!data) throw new Error("Accès réservé aux administrateurs de la plateforme.");
+  if (claims?.aal !== "aal2") throw new Error("2FA requise pour consulter les journaux d'erreurs.");
 }
 
 export const listErrorEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ErrorEvent[]> => {
-    await assertPlatformAdmin(context.userId);
+    await assertPlatformAdmin(context.userId, context.claims);
     const { supabaseAdmin: adminRaw } = await import("@/integrations/supabase/client.server");
   const supabaseAdmin: any = adminRaw;
     const { data } = await supabaseAdmin
@@ -78,7 +79,7 @@ export const listErrorEvents = createServerFn({ method: "GET" })
 export const clearErrorEvents = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertPlatformAdmin(context.userId);
+    await assertPlatformAdmin(context.userId, context.claims);
     const { supabaseAdmin: adminRaw } = await import("@/integrations/supabase/client.server");
   const supabaseAdmin: any = adminRaw;
     await supabaseAdmin.from("error_events").delete().lt("created_at", new Date().toISOString());
