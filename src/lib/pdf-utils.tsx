@@ -245,9 +245,21 @@ function ReportPdfDocument({
         ) : null}
         {getBrandingLetterhead().footer ? (
           <View fixed style={{ position: "absolute", bottom: 24, left: 40, right: 40 }}>
-            <Text style={{ fontSize: 7, color: "#9ca3af", textAlign: "center" }}>
-              {getBrandingLetterhead().footer}
-            </Text>
+            {String(getBrandingLetterhead().footer ?? "")
+              .split("\n")
+              .filter((l) => l.trim().length > 0)
+              .map((line, i) => (
+                <Text
+                  key={i}
+                  style={{
+                    fontSize: 7,
+                    color: getBrandingLetterhead().footerColor || "#9ca3af",
+                    textAlign: "center",
+                  }}
+                >
+                  {line}
+                </Text>
+              ))}
           </View>
         ) : null}
         <View
@@ -286,7 +298,7 @@ function ReportPdfDocument({
                 return (
                   <View style={{ marginTop: 8 }}>
                     {lines.map((line, i) => (
-                      <Text key={i} style={{ fontSize: 8, color: "#4b5563" }}>{line}</Text>
+                      <Text key={i} style={{ fontSize: 8, color: (head as any).textColor || "#4b5563" }}>{line}</Text>
                     ))}
                   </View>
                 );

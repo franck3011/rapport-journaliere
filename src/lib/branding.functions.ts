@@ -23,6 +23,10 @@ export type CompanyBranding = {
     footer?: string;
     /** image de filigrane, répétée en fond de page */
     watermarkUrl?: string;
+    /** couleur des coordonnées, en hexadécimal */
+    textColor?: string;
+    /** couleur du pied de page, en hexadécimal */
+    footerColor?: string;
   };
 };
 
@@ -122,6 +126,8 @@ const LetterheadInput = z.object({
   legalId: z.string().trim().max(80).optional().default(""),
   footer: z.string().trim().max(400).optional().default(""),
   watermarkUrl: z.string().trim().max(2000).optional().default(""),
+  textColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#4b5563"),
+  footerColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#9ca3af"),
 });
 
 /** Papier en-tête : réservé au propriétaire, comme le logo. */

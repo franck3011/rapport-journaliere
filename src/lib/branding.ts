@@ -23,6 +23,8 @@ export type LetterheadCache = {
   legalId?: string;
   footer?: string;
   watermarkUrl?: string;
+  textColor?: string;
+  footerColor?: string;
 };
 
 let companyLetterhead: LetterheadCache = {};

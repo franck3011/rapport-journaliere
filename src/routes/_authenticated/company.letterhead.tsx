@@ -27,6 +27,8 @@ type Head = {
   legalId: string;
   footer: string;
   watermarkUrl: string;
+  textColor: string;
+  footerColor: string;
 };
 
 const EMPTY: Head = {
@@ -37,6 +39,8 @@ const EMPTY: Head = {
   legalId: "",
   footer: "",
   watermarkUrl: "",
+  textColor: "#4b5563",
+  footerColor: "#9ca3af",
 };
 
 function LetterheadPage() {
@@ -65,6 +69,8 @@ function LetterheadPage() {
       legalId: lh.legalId ?? "",
       footer: lh.footer ?? "",
       watermarkUrl: lh.watermarkUrl ?? "",
+      textColor: lh.textColor ?? "#4b5563",
+      footerColor: lh.footerColor ?? "#9ca3af",
     });
     setLogoUrl((branding as any).logoUrl ?? null);
   }, [branding]);
@@ -208,7 +214,7 @@ function LetterheadPage() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Adresse" value={head.address} onChange={(v) => setHead((p) => ({ ...p, address: v }))} placeholder="Abidjan, Cocody — BP 1234" />
+              <FieldArea label="Adresse" value={head.address} onChange={(v) => setHead((p) => ({ ...p, address: v }))} placeholder="Abidjan, Cocody — BP 1234" />
               <Field label="Téléphone" value={head.phone} onChange={(v) => setHead((p) => ({ ...p, phone: v }))} placeholder="+225 07 00 00 00 00" />
               <Field label="E-mail" value={head.email} onChange={(v) => setHead((p) => ({ ...p, email: v }))} placeholder="contact@entreprise.ci" />
               <Field label="Site web" value={head.website} onChange={(v) => setHead((p) => ({ ...p, website: v }))} placeholder="www.entreprise.ci" />
@@ -216,13 +222,30 @@ function LetterheadPage() {
             </div>
 
             <label className="block space-y-1 text-sm">
-              <span className="text-muted-foreground">Pied de page (bas de chaque page)</span>
-              <Input
+              <span className="text-muted-foreground">
+                Pied de page (une ligne par retour à la ligne)
+              </span>
+              <textarea
                 value={head.footer}
                 onChange={(e) => setHead((p) => ({ ...p, footer: e.target.value }))}
-                placeholder="Siège social : Abidjan — RCCM CI-ABJ-2026-B-12345"
+                rows={3}
+                placeholder={"Siège social : Abidjan\nRCCM CI-ABJ-2026-B-12345\nNIF 194646"}
+                className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </label>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ColorField
+                label="Couleur des coordonnées"
+                value={head.textColor}
+                onChange={(v) => setHead((p) => ({ ...p, textColor: v }))}
+              />
+              <ColorField
+                label="Couleur du pied de page"
+                value={head.footerColor}
+                onChange={(v) => setHead((p) => ({ ...p, footerColor: v }))}
+              />
+            </div>
 
             <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3">
               <span className="text-sm text-muted-foreground">Filigrane :</span>
@@ -312,9 +335,9 @@ function LetterheadPage() {
                 </div>
 
                 <div className="mt-2 space-y-0.5">
-                  {companyName && <div className="text-[9px] font-semibold text-neutral-800">{companyName}</div>}
+                  {companyName && <div className="text-[9px] font-semibold" style={{ color: head.textColor }}>{companyName}</div>}
                   {lines.map((line, i) => (
-                    <div key={i} className="text-[7px] leading-tight text-neutral-600">{line}</div>
+                    <div key={i} className="text-[7px] leading-tight" style={{ color: head.textColor }}>{line}</div>
                   ))}
                 </div>
 
@@ -332,7 +355,10 @@ function LetterheadPage() {
               {/* pied de page */}
               {head.footer && (
                 <div className="absolute inset-x-0 bottom-2 px-4">
-                  <div className="border-t pt-1 text-center text-[6px] leading-tight text-neutral-400">
+                  <div
+                    className="whitespace-pre-line border-t pt-1 text-center text-[6px] leading-tight"
+                    style={{ color: head.footerColor }}
+                  >
                     {head.footer}
                   </div>
                 </div>
@@ -364,6 +390,54 @@ function Field({
     <label className="space-y-1 text-sm">
       <span className="text-muted-foreground">{label}</span>
       <Input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
+
+function FieldArea({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <label className="space-y-1 text-sm sm:col-span-2">
+      <span className="text-muted-foreground">{label}</span>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={2}
+        placeholder={placeholder}
+        className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
+    </label>
+  );
+}
+
+function ColorField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <input
+        type="color"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-8 w-12 cursor-pointer rounded border border-input bg-background"
+      />
+      <span className="font-mono text-xs text-muted-foreground">{value}</span>
     </label>
   );
 }
