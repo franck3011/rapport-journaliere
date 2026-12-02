@@ -244,7 +244,7 @@ function ObjectivesPage() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Nouvel objectif</DialogTitle>
           </DialogHeader>

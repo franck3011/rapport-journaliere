@@ -26,7 +26,7 @@ export function MinuteView({
   if (!minute) return null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-center tracking-wider">
             PROCÈS-VERBAL N° {minute.number}

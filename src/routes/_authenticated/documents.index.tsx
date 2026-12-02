@@ -205,7 +205,7 @@ function DocumentsPage() {
               Ajouter un document
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>Ajouter un document</DialogTitle>
             </DialogHeader>

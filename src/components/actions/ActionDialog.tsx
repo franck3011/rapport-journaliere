@@ -132,7 +132,7 @@ export function ActionDialog({ open, onOpenChange, action, reportId, defaultOwne
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{action ? "Modifier l'action" : "Nouvelle action"}</DialogTitle>
         </DialogHeader>

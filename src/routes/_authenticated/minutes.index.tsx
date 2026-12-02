@@ -398,7 +398,7 @@ function MinutesListPage() {
       )}
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Choisir un rapport</DialogTitle>
             <DialogDescription>

@@ -715,7 +715,7 @@ export function ReportDetailPage({
       </AlertDialog>
 
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Lien de partage en lecture seule</DialogTitle>
             <DialogDescription>

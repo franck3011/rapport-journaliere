@@ -139,7 +139,7 @@ function AuthenticatedLayout() {
     return (
       <div className="min-h-dvh bg-muted/30 flex flex-col">
         <TopBar email={user.email ?? ""} onSignOut={handleSignOut} />
-        <main className="flex-1 min-w-0 pb-28 md:pb-0">
+        <main className="min-w-0 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
           <SubscriptionBanner />
           <Outlet />
         </main>
@@ -224,7 +224,7 @@ function AuthenticatedLayout() {
             DailyBrief
           </Link>
         </header>
-        <main className="flex-1 min-w-0 pb-28 md:pb-0">
+        <main className="min-w-0 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
           <SubscriptionBanner />
           <Outlet />
         </main>

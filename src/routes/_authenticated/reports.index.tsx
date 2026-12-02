@@ -689,7 +689,7 @@ function ReportsListPage() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Remonter en haut"
-          className="fixed bottom-24 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background shadow-lg transition-transform hover:scale-105 md:bottom-6"
+          className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background shadow-lg transition-transform hover:scale-105 md:bottom-6"
         >
           <ChevronUp className="h-5 w-5" />
         </button>
