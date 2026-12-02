@@ -38,6 +38,7 @@ import { Route as AuthenticatedAiCenterIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedCompanyIndexRouteImport } from './routes/_authenticated/company.index'
 import { Route as AuthenticatedCompanyApplicationsRouteImport } from './routes/_authenticated/company.applications'
 import { Route as AuthenticatedCompanyHierarchieRouteImport } from './routes/_authenticated/company.hierarchie'
+import { Route as AuthenticatedCompanyLetterheadRouteImport } from './routes/_authenticated/company.letterhead'
 import { Route as AuthenticatedDocumentsIndexRouteImport } from './routes/_authenticated/documents.index'
 import { Route as AuthenticatedDocumentsIdRouteImport } from './routes/_authenticated/documents.$id'
 import { Route as AuthenticatedLeavesIndexRouteImport } from './routes/_authenticated/leaves.index'
@@ -219,6 +220,12 @@ const AuthenticatedCompanyHierarchieRoute =
   AuthenticatedCompanyHierarchieRouteImport.update({
     id: '/hierarchie',
     path: '/hierarchie',
+    getParentRoute: () => AuthenticatedCompanyRoute,
+  } as any)
+const AuthenticatedCompanyLetterheadRoute =
+  AuthenticatedCompanyLetterheadRouteImport.update({
+    id: '/letterhead',
+    path: '/letterhead',
     getParentRoute: () => AuthenticatedCompanyRoute,
   } as any)
 const AuthenticatedDocumentsIndexRoute =
@@ -443,6 +450,7 @@ export interface FileRoutesByFullPath {
   '/ai-center/$id': typeof AuthenticatedAiCenterIdRoute
   '/company/applications': typeof AuthenticatedCompanyApplicationsRoute
   '/company/hierarchie': typeof AuthenticatedCompanyHierarchieRoute
+  '/company/letterhead': typeof AuthenticatedCompanyLetterheadRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/leaves/calendrier': typeof AuthenticatedLeavesCalendrierRoute
   '/leaves/new': typeof AuthenticatedLeavesNewRoute
@@ -505,6 +513,7 @@ export interface FileRoutesByTo {
   '/ai-center/$id': typeof AuthenticatedAiCenterIdRoute
   '/company/applications': typeof AuthenticatedCompanyApplicationsRoute
   '/company/hierarchie': typeof AuthenticatedCompanyHierarchieRoute
+  '/company/letterhead': typeof AuthenticatedCompanyLetterheadRoute
   '/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/leaves/calendrier': typeof AuthenticatedLeavesCalendrierRoute
   '/leaves/new': typeof AuthenticatedLeavesNewRoute
@@ -569,6 +578,7 @@ export interface FileRoutesById {
   '/_authenticated/ai-center/$id': typeof AuthenticatedAiCenterIdRoute
   '/_authenticated/company/applications': typeof AuthenticatedCompanyApplicationsRoute
   '/_authenticated/company/hierarchie': typeof AuthenticatedCompanyHierarchieRoute
+  '/_authenticated/company/letterhead': typeof AuthenticatedCompanyLetterheadRoute
   '/_authenticated/documents/$id': typeof AuthenticatedDocumentsIdRoute
   '/_authenticated/leaves/calendrier': typeof AuthenticatedLeavesCalendrierRoute
   '/_authenticated/leaves/new': typeof AuthenticatedLeavesNewRoute
@@ -635,6 +645,7 @@ export interface FileRouteTypes {
     | '/ai-center/$id'
     | '/company/applications'
     | '/company/hierarchie'
+    | '/company/letterhead'
     | '/documents/$id'
     | '/leaves/calendrier'
     | '/leaves/new'
@@ -697,6 +708,7 @@ export interface FileRouteTypes {
     | '/ai-center/$id'
     | '/company/applications'
     | '/company/hierarchie'
+    | '/company/letterhead'
     | '/documents/$id'
     | '/leaves/calendrier'
     | '/leaves/new'
@@ -760,6 +772,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai-center/$id'
     | '/_authenticated/company/applications'
     | '/_authenticated/company/hierarchie'
+    | '/_authenticated/company/letterhead'
     | '/_authenticated/documents/$id'
     | '/_authenticated/leaves/calendrier'
     | '/_authenticated/leaves/new'
@@ -1022,6 +1035,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompanyHierarchieRouteImport
       parentRoute: typeof AuthenticatedCompanyRoute
     }
+    '/_authenticated/company/letterhead': {
+      id: '/_authenticated/company/letterhead'
+      path: '/letterhead'
+      fullPath: '/company/letterhead'
+      preLoaderRoute: typeof AuthenticatedCompanyLetterheadRouteImport
+      parentRoute: typeof AuthenticatedCompanyRoute
+    }
     '/_authenticated/documents/': {
       id: '/_authenticated/documents/'
       path: '/documents'
@@ -1266,6 +1286,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedCompanyRouteChildren {
   AuthenticatedCompanyApplicationsRoute: typeof AuthenticatedCompanyApplicationsRoute
   AuthenticatedCompanyHierarchieRoute: typeof AuthenticatedCompanyHierarchieRoute
+  AuthenticatedCompanyLetterheadRoute: typeof AuthenticatedCompanyLetterheadRoute
   AuthenticatedCompanyIndexRoute: typeof AuthenticatedCompanyIndexRoute
   AuthenticatedCompanyEmployeesIdRoute: typeof AuthenticatedCompanyEmployeesIdRoute
 }
@@ -1273,6 +1294,7 @@ interface AuthenticatedCompanyRouteChildren {
 const AuthenticatedCompanyRouteChildren: AuthenticatedCompanyRouteChildren = {
   AuthenticatedCompanyApplicationsRoute: AuthenticatedCompanyApplicationsRoute,
   AuthenticatedCompanyHierarchieRoute: AuthenticatedCompanyHierarchieRoute,
+  AuthenticatedCompanyLetterheadRoute: AuthenticatedCompanyLetterheadRoute,
   AuthenticatedCompanyIndexRoute: AuthenticatedCompanyIndexRoute,
   AuthenticatedCompanyEmployeesIdRoute: AuthenticatedCompanyEmployeesIdRoute,
 }

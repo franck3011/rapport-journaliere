@@ -1,0 +1,369 @@
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Loader2, Save, Trash2, Upload, Eye } from "lucide-react";
+import {
+  getMyCompanyBranding,
+  setCompanyLogo,
+  setCompanyLetterhead,
+} from "@/lib/branding.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { setBrandingLogo, setBrandingLetterhead } from "@/lib/branding";
+
+export const Route = createFileRoute("/_authenticated/company/letterhead")({
+  component: LetterheadPage,
+});
+
+type Head = {
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  legalId: string;
+  footer: string;
+  watermarkUrl: string;
+};
+
+const EMPTY: Head = {
+  address: "",
+  phone: "",
+  email: "",
+  website: "",
+  legalId: "",
+  footer: "",
+  watermarkUrl: "",
+};
+
+function LetterheadPage() {
+  const qc = useQueryClient();
+  const brandingFn = useServerFn(getMyCompanyBranding);
+  const setLogoFn = useServerFn(setCompanyLogo);
+  const setHeadFn = useServerFn(setCompanyLetterhead);
+
+  const { data: branding, isLoading } = useQuery({
+    queryKey: ["company-branding"],
+    queryFn: () => brandingFn(),
+  });
+
+  const [head, setHead] = useState<Head>(EMPTY);
+  const [busy, setBusy] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!branding) return;
+    const lh = (branding as any).letterhead ?? {};
+    setHead({
+      address: lh.address ?? "",
+      phone: lh.phone ?? "",
+      email: lh.email ?? "",
+      website: lh.website ?? "",
+      legalId: lh.legalId ?? "",
+      footer: lh.footer ?? "",
+      watermarkUrl: lh.watermarkUrl ?? "",
+    });
+    setLogoUrl((branding as any).logoUrl ?? null);
+  }, [branding]);
+
+  const isOwner = Boolean((branding as any)?.isOwner);
+  const companyName = (branding as any)?.companyName ?? "";
+
+  const saveLogo = useMutation({
+    mutationFn: (url: string | null) => setLogoFn({ data: { logoUrl: url } }),
+    onSuccess: async (_d, url) => {
+      setBrandingLogo(url ?? null);
+      await qc.invalidateQueries({ queryKey: ["company-branding"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Enregistrement impossible"),
+  });
+
+  const saveHead = useMutation({
+    mutationFn: () => setHeadFn({ data: head }),
+    onSuccess: async () => {
+      setBrandingLetterhead(head);
+      toast.success("Papier en-tête enregistré");
+      await qc.invalidateQueries({ queryKey: ["company-branding"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Enregistrement impossible"),
+  });
+
+  async function upload(file: File, kind: "logo" | "watermark") {
+    const companyId = (branding as any)?.companyId;
+    if (!companyId) return;
+    const max = kind === "logo" ? 500 * 1024 : 800 * 1024;
+    if (file.size > max) {
+      toast.error(`Image trop lourde (max ${Math.round(max / 1024)} Ko).`);
+      return;
+    }
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      toast.error("Formats acceptés : PNG, JPG ou WebP.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = `${companyId}/${kind}-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("company-assets")
+        .upload(path, file, { contentType: file.type, upsert: true });
+      if (error) throw new Error(error.message);
+
+      const { data: pub } = supabase.storage.from("company-assets").getPublicUrl(path);
+      if (kind === "logo") {
+        setLogoUrl(pub.publicUrl);
+        saveLogo.mutate(pub.publicUrl);
+      } else {
+        setHead((prev) => ({ ...prev, watermarkUrl: pub.publicUrl }));
+      }
+    } catch (e: any) {
+      toast.error(e?.message ?? "Téléversement impossible");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const lines = useMemo(
+    () =>
+      [head.address, head.phone, head.email, head.website, head.legalId]
+        .map((v) => v.trim())
+        .filter(Boolean),
+    [head],
+  );
+
+  if (isLoading) return <div className="p-8 text-sm text-muted-foreground">Chargement…</div>;
+
+  if (!isOwner) {
+    return (
+      <div className="p-6">
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            Seul le propriétaire de l'entreprise peut modifier le papier en-tête.
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-4 px-3 py-5 sm:px-4 md:px-8">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">
+          Papier en-tête
+        </h1>
+        <span className="text-xs text-muted-foreground">
+          Appliqué à vos rapports, plannings et factures
+        </span>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_400px]">
+        {/* ---------- Formulaire ---------- */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Informations imprimées</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+                {logoUrl ? (
+                  <img src={logoUrl} alt="Logo" className="h-full w-full object-contain" />
+                ) : (
+                  <span className="text-[10px] text-muted-foreground">logo</span>
+                )}
+              </div>
+              <Button asChild size="sm" variant="outline" disabled={busy}>
+                <label className="cursor-pointer">
+                  <Upload className="mr-2 h-4 w-4" />
+                  {logoUrl ? "Changer le logo" : "Ajouter un logo"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void upload(f, "logo");
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </Button>
+              {logoUrl && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => {
+                    setLogoUrl(null);
+                    saveLogo.mutate(null);
+                  }}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Retirer
+                </Button>
+              )}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Adresse" value={head.address} onChange={(v) => setHead((p) => ({ ...p, address: v }))} placeholder="Abidjan, Cocody — BP 1234" />
+              <Field label="Téléphone" value={head.phone} onChange={(v) => setHead((p) => ({ ...p, phone: v }))} placeholder="+225 07 00 00 00 00" />
+              <Field label="E-mail" value={head.email} onChange={(v) => setHead((p) => ({ ...p, email: v }))} placeholder="contact@entreprise.ci" />
+              <Field label="Site web" value={head.website} onChange={(v) => setHead((p) => ({ ...p, website: v }))} placeholder="www.entreprise.ci" />
+              <Field label="Identifiant légal (RCCM / NIF)" value={head.legalId} onChange={(v) => setHead((p) => ({ ...p, legalId: v }))} placeholder="CI-ABJ-2026-B-12345" />
+            </div>
+
+            <label className="block space-y-1 text-sm">
+              <span className="text-muted-foreground">Pied de page (bas de chaque page)</span>
+              <Input
+                value={head.footer}
+                onChange={(e) => setHead((p) => ({ ...p, footer: e.target.value }))}
+                placeholder="Siège social : Abidjan — RCCM CI-ABJ-2026-B-12345"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3">
+              <span className="text-sm text-muted-foreground">Filigrane :</span>
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded border bg-muted/40">
+                {head.watermarkUrl ? (
+                  <img src={head.watermarkUrl} alt="Filigrane" className="h-full w-full object-contain" />
+                ) : (
+                  <span className="text-[10px] text-muted-foreground">—</span>
+                )}
+              </div>
+              <Button asChild size="sm" variant="outline" disabled={busy}>
+                <label className="cursor-pointer">
+                  {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                  {head.watermarkUrl ? "Changer" : "Ajouter"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void upload(f, "watermark");
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </Button>
+              {head.watermarkUrl && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => setHead((p) => ({ ...p, watermarkUrl: "" }))}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Retirer
+                </Button>
+              )}
+            </div>
+
+            <div className="flex justify-end">
+              <Button onClick={() => saveHead.mutate()} disabled={saveHead.isPending}>
+                {saveHead.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="mr-2 h-4 w-4" />
+                )}
+                Enregistrer
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* ---------- Aperçu temps réel ---------- */}
+        <Card className="lg:sticky lg:top-4 lg:self-start">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Eye className="h-4 w-4 text-primary" />
+              Aperçu en temps réel
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div
+              className="relative mx-auto w-full overflow-hidden rounded-sm border bg-white shadow-sm"
+              style={{ aspectRatio: "210 / 297" }}
+            >
+              {/* filigrane */}
+              {head.watermarkUrl && (
+                <img
+                  src={head.watermarkUrl}
+                  alt=""
+                  className="pointer-events-none absolute left-1/2 top-1/2 w-2/3 -translate-x-1/2 -translate-y-1/2 opacity-[0.08]"
+                />
+              )}
+
+              {/* en-tête */}
+              <div className="relative p-4">
+                <div className="flex items-start justify-between gap-2">
+                  {logoUrl ? (
+                    <img src={logoUrl} alt="" className="h-12 w-auto object-contain" />
+                  ) : (
+                    <div className="h-12 w-16 rounded border border-dashed" />
+                  )}
+                  <div className="text-right text-[7px] leading-tight text-neutral-500">
+                    <div>RÉPUBLIQUE DE CÔTE D'IVOIRE</div>
+                    <div>Union · Discipline · Travail</div>
+                  </div>
+                </div>
+
+                <div className="mt-2 space-y-0.5">
+                  {companyName && <div className="text-[9px] font-semibold text-neutral-800">{companyName}</div>}
+                  {lines.map((line, i) => (
+                    <div key={i} className="text-[7px] leading-tight text-neutral-600">{line}</div>
+                  ))}
+                </div>
+
+                <div className="mt-6 border-b border-dashed pb-1">
+                  <div className="h-2 w-3/5 rounded bg-neutral-200" />
+                  <div className="mt-1 h-1.5 w-2/5 rounded bg-neutral-100" />
+                </div>
+                <div className="mt-2 space-y-1">
+                  {[90, 100, 85, 95, 70].map((w, i) => (
+                    <div key={i} className="h-1 rounded bg-neutral-100" style={{ width: `${w}%` }} />
+                  ))}
+                </div>
+              </div>
+
+              {/* pied de page */}
+              {head.footer && (
+                <div className="absolute inset-x-0 bottom-2 px-4">
+                  <div className="border-t pt-1 text-center text-[6px] leading-tight text-neutral-400">
+                    {head.footer}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              Aperçu indicatif — le PDF reprend ces éléments à l'échelle réelle.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <label className="space-y-1 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <Input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}

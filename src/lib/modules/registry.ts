@@ -254,6 +254,7 @@ export const APP_MODULES: AppModule[] = [
     screens: [
       { to: "/company", label: "Entreprise", icon: Building2 },
       { to: "/company/hierarchie", label: "Organigramme", icon: Network },
+    { to: "/company/letterhead", label: "Papier en-tête", icon: FileSignature },
       { to: "/company/applications", label: "Gérer les applications", icon: LayoutGrid },
     ],
   },
