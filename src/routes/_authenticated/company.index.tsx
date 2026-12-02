@@ -194,7 +194,7 @@ function CompanyPage() {
 
   if (!company) {
     return (
-      <div className="max-w-xl mx-auto p-6 md:p-10 space-y-4">
+      <div className="mx-auto w-full max-w-xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -301,7 +301,7 @@ function CompanyPage() {
 
   if (!company.is_owner) {
     return (
-      <div className="max-w-xl mx-auto p-6 md:p-10">
+      <div className="mx-auto w-full max-w-xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <Card>
           <CardHeader>
             <CardTitle>Entreprise : {company.name}</CardTitle>
@@ -319,7 +319,7 @@ function CompanyPage() {
   const inactiveIds = new Set(dashboard?.inactive ?? []);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-10">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header className="grid grid-cols-1 gap-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold flex min-w-0 items-center gap-2">

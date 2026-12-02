@@ -24,7 +24,7 @@ function EditReportPage() {
 
   if (q.isLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 md:px-8 py-8 space-y-4">
+      <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <Skeleton className="h-10 w-1/2" />
         <Skeleton className="h-32 w-full" />
       </div>
@@ -32,7 +32,7 @@ function EditReportPage() {
   }
   if (!q.data) {
     return (
-      <div className="max-w-4xl mx-auto px-4 md:px-8 py-8 text-center text-muted-foreground">
+      <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         Rapport introuvable.
       </div>
     );

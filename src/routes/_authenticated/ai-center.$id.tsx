@@ -56,7 +56,7 @@ function RunPage() {
   const quality = run.state?.quality;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <Link to="/ai-center" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Centre IA
       </Link>

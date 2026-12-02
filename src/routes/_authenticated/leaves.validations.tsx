@@ -36,7 +36,7 @@ function LeaveApprovalsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6 md:p-10">
+    <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <Button asChild variant="ghost" size="sm" className="px-0">
         <Link to="/leaves">
           <ArrowLeft className="mr-2 h-4 w-4" />

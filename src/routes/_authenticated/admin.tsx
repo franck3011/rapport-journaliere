@@ -70,7 +70,7 @@ function AdminPage() {
 
   if (!status.mfaVerified) {
     return (
-      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-10">
+      <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <header>
           <h1 className="text-lg sm:text-2xl font-bold flex items-center gap-2">
             <ShieldAlert className="h-6 w-6 text-primary" /> Administration plateforme
@@ -85,7 +85,7 @@ function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-10">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header>
         <h1 className="text-lg sm:text-2xl font-bold flex items-center gap-2">
           <ShieldAlert className="h-6 w-6 text-primary" /> Administration plateforme

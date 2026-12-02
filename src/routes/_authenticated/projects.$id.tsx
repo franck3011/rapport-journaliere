@@ -53,7 +53,7 @@ function ProjectPage() {
   const spent = data.budget.reduce((s, l) => s + Number(l.spent), 0);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6 print:p-0">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
         <Button variant="ghost" size="sm" asChild><Link to="/projects"><ArrowLeft className="mr-1 h-4 w-4" />Projets</Link></Button>
         <div className="flex gap-2">
@@ -61,7 +61,7 @@ function ProjectPage() {
             <SheetTrigger asChild>
               <Button size="sm"><Bot className="mr-1 h-4 w-4" />Assistante IA</Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-xl">
+            <SheetContent side="right" className="mx-auto w-full max-w-xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
               <SheetHeader className="sr-only"><SheetTitle>Assistante de pilotage</SheetTitle></SheetHeader>
               <ProjectAssistant projectId={id} onAddMilestones={async (list) => {
                 for (const [i, m] of list.entries()) {

@@ -43,7 +43,7 @@ function AppsLauncher() {
   }, [state?.disabled, q]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-10">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header className="grid grid-cols-1 gap-4 sm:flex sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold flex min-w-0 items-center gap-2">

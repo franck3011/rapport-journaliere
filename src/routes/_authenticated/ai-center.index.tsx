@@ -72,7 +72,7 @@ function AICenter() {
   const running = (q.data?.runs ?? []).find((r) => ["planning", "running"].includes(r.status));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <div className="flex items-center gap-3">
         <div className="rounded-lg bg-primary/10 p-2 text-primary"><Bot className="h-6 w-6" /></div>
         <div>
@@ -81,7 +81,7 @@ function AICenter() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_1.2fr]">
         <Card>
           <CardHeader><CardTitle>Lancer un rapport</CardTitle></CardHeader>
           <CardContent className="space-y-4">

@@ -230,7 +230,7 @@ function ForWho() {
   return (
     <section className="border-b border-border/60 bg-secondary/30">
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
           {rows.map(({ icon: Icon, title, points }) => (
             <div key={title} className="rounded-xl border border-border bg-card p-6">
               <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">

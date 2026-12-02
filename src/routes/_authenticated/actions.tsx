@@ -138,13 +138,13 @@ function ActionsPage() {
   function renderGroup(title: string, icon: React.ReactNode, items: ActionRow[], tone: string) {
     if (items.length === 0) return null;
     return (
-      <div className="space-y-2">
+      <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <div className={"flex items-center gap-2 text-sm font-medium " + tone}>
           {icon}
           <span>{title}</span>
           <Badge variant="secondary" className="ml-1">{items.length}</Badge>
         </div>
-        <div className="space-y-2">
+        <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
           {items.map((r) => (
             <ActionLine
               key={r.id}
@@ -161,7 +161,7 @@ function ActionsPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
+    <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">

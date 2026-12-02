@@ -48,7 +48,7 @@ function DirectionPage() {
 
   if (query.isError) {
     return (
-      <div className="max-w-5xl mx-auto px-4 md:px-8 py-8">
+      <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <Card>
           <CardContent className="py-10 text-center space-y-3">
             <ShieldAlert className="h-10 w-10 mx-auto text-muted-foreground" />
@@ -67,7 +67,7 @@ function DirectionPage() {
   const k = query.data;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header>
         <h1 className="text-xl sm:text-3xl font-bold tracking-tight">Vue direction</h1>
         <p className="text-muted-foreground mt-1">

@@ -125,7 +125,7 @@ function MailDashboard() {
   const inError = (stats?.accounts ?? []).filter((a) => a.status === "error");
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="flex items-center gap-2 text-lg sm:text-2xl font-semibold">
           <Mail className="h-6 w-6 text-primary" /> Messagerie

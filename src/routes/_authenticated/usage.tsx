@@ -44,7 +44,7 @@ function UsagePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-6">
+    <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header>
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <BarChart3 className="h-5 w-5 text-primary" />
@@ -58,7 +58,7 @@ function UsagePage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((tile) => (
           <Card key={tile.label}>
-            <CardContent className="p-5">
+            <CardContent className="p-4 sm:p-5">
               <tile.icon className="h-4 w-4 text-muted-foreground" />
               <p className="mt-2 text-3xl font-semibold tabular-nums">{tile.value}</p>
               <p className="text-xs uppercase tracking-wide text-muted-foreground">{tile.label}</p>
@@ -68,7 +68,7 @@ function UsagePage() {
       </div>
 
       <Card>
-        <CardContent className="p-5">
+        <CardContent className="p-4 sm:p-5">
           <p className="text-sm font-semibold">Répartition par formule</p>
           <div className="mt-3 space-y-2">
             {data.plans.length === 0 && (
@@ -86,7 +86,7 @@ function UsagePage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <p className="text-3xl font-semibold tabular-nums">{data.reportsTotal}</p>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
               Rapports au total
@@ -94,7 +94,7 @@ function UsagePage() {
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <p
               className={`text-3xl font-semibold tabular-nums ${
                 data.errors24h > 0 ? "text-destructive" : "text-emerald-600"

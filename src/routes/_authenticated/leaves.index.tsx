@@ -42,7 +42,7 @@ function LeavesPage() {
   const team = data?.team ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6 md:p-10">
+    <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header className="grid grid-cols-1 gap-4 sm:flex sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl">

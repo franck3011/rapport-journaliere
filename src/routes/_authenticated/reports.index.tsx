@@ -279,7 +279,7 @@ function ReportsListPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 md:px-8 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <div className="grid grid-cols-1 gap-4 mb-8 sm:flex sm:flex-wrap sm:items-start sm:justify-between">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:block">
           <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-3xl">

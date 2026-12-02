@@ -186,7 +186,7 @@ function DocumentsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-10">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
@@ -279,7 +279,7 @@ function DocumentsPage() {
         </Dialog>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[240px_1fr]">
         <Card className="h-fit">
           <CardContent className="space-y-3 p-4">
             <p className="min-w-0 truncate text-sm font-medium">Dossiers</p>
@@ -346,7 +346,7 @@ function DocumentsPage() {
 
           {isLoading ? (
             <Card>
-              <CardContent className="p-6">
+              <CardContent className="p-4 sm:p-6">
                 <div className="h-24 animate-pulse rounded bg-muted" />
               </CardContent>
             </Card>

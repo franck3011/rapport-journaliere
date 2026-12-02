@@ -175,7 +175,7 @@ function LetterheadPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6 md:p-8">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Papier en-tête</h1>
         <span className="text-xs text-muted-foreground">

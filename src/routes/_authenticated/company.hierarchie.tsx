@@ -108,7 +108,7 @@ function HierarchyPage() {
 
   if (query.isLoading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-4">
+      <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-40 w-full" />
       </div>
@@ -117,7 +117,7 @@ function HierarchyPage() {
 
   if (!query.data) {
     return (
-      <div className="max-w-5xl mx-auto px-4 md:px-8 py-8">
+      <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
         <Card>
           <CardContent className="py-10 text-center space-y-4">
             <Building2 className="h-10 w-10 mx-auto text-muted-foreground" />
@@ -138,7 +138,7 @@ function HierarchyPage() {
   const canEditLevels = data.my_level === 1 || data.is_owner;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header className="min-w-0">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Organigramme</h1>
         <p className="text-muted-foreground mt-1">

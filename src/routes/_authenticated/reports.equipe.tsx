@@ -45,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/reports/equipe")({
 
 function TeamPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header>
         <h1 className="text-xl sm:text-3xl font-bold tracking-tight">Mon équipe</h1>
         <p className="text-muted-foreground mt-1">
