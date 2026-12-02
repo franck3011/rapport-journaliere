@@ -19,6 +19,10 @@ export type CompanyBranding = {
     email?: string;
     website?: string;
     legalId?: string;
+    /** pied de page imprimé sur chaque page */
+    footer?: string;
+    /** image de filigrane, répétée en fond de page */
+    watermarkUrl?: string;
   };
 };
 
@@ -116,6 +120,8 @@ const LetterheadInput = z.object({
   email: z.string().trim().max(120).optional().default(""),
   website: z.string().trim().max(120).optional().default(""),
   legalId: z.string().trim().max(80).optional().default(""),
+  footer: z.string().trim().max(400).optional().default(""),
+  watermarkUrl: z.string().trim().max(2000).optional().default(""),
 });
 
 /** Papier en-tête : réservé au propriétaire, comme le logo. */

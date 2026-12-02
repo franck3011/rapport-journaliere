@@ -16,9 +16,19 @@ type Letterhead = {
   email: string;
   website: string;
   legalId: string;
+  footer: string;
+  watermarkUrl: string;
 };
 
-const EMPTY_HEAD: Letterhead = { address: "", phone: "", email: "", website: "", legalId: "" };
+const EMPTY_HEAD: Letterhead = {
+  address: "",
+  phone: "",
+  email: "",
+  website: "",
+  legalId: "",
+  footer: "",
+  watermarkUrl: "",
+};
 
 /**
  * Identité de l'entreprise : logo (documents) et papier en-tête (coordonnées
@@ -46,6 +56,8 @@ export function CompanyLogoCard() {
       email: lh.email ?? "",
       website: lh.website ?? "",
       legalId: lh.legalId ?? "",
+      footer: lh.footer ?? "",
+      watermarkUrl: lh.watermarkUrl ?? "",
     });
   }, [branding]);
 
@@ -98,6 +110,35 @@ export function CompanyLogoCard() {
     }
   }
 
+  async function uploadWatermark(file: File) {
+    if (!branding?.companyId) return;
+    if (file.size > 800 * 1024) {
+      toast.error("Le filigrane doit faire moins de 800 Ko.");
+      return;
+    }
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      toast.error("Formats acceptés : PNG, JPG ou WebP.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = `${branding.companyId}/watermark-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("company-assets")
+        .upload(path, file, { contentType: file.type, upsert: true });
+      if (error) throw new Error(error.message);
+      const { data: publicUrl } = supabase.storage.from("company-assets").getPublicUrl(path);
+      setHead((prev) => ({ ...prev, watermarkUrl: publicUrl.publicUrl }));
+      toast.success("Filigrane prêt — enregistrez l'en-tête.");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Téléversement impossible");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!branding?.companyId || !branding.isOwner) return null;
 
   const fields: { key: keyof Letterhead; label: string; placeholder: string }[] = [
@@ -106,6 +147,7 @@ export function CompanyLogoCard() {
     { key: "email", label: "E-mail", placeholder: "contact@entreprise.ci" },
     { key: "website", label: "Site web", placeholder: "www.entreprise.ci" },
     { key: "legalId", label: "Identifiant légal (RCCM / NIF)", placeholder: "CI-ABJ-2026-B-12345" },
+    { key: "footer", label: "Pied de page (imprimé en bas de chaque page)", placeholder: "Siège social : Abidjan — RCCM CI-ABJ-2026-B-12345 — NIF 194646" },
   ];
 
   return (
@@ -186,6 +228,44 @@ export function CompanyLogoCard() {
               </label>
             ))}
           </div>
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <span className="text-sm text-muted-foreground">Filigrane :</span>
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded border bg-muted/40">
+              {head.watermarkUrl ? (
+                <img src={head.watermarkUrl} alt="Filigrane" className="h-full w-full object-contain" />
+              ) : (
+                <span className="text-[10px] text-muted-foreground">—</span>
+              )}
+            </div>
+            <Button asChild size="sm" variant="outline" disabled={busy}>
+              <label className="cursor-pointer">
+                <Upload className="mr-2 h-4 w-4" />
+                {head.watermarkUrl ? "Changer" : "Ajouter"}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void uploadWatermark(file);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
+            </Button>
+            {head.watermarkUrl && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-destructive"
+                onClick={() => setHead((prev) => ({ ...prev, watermarkUrl: "" }))}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Retirer
+              </Button>
+            )}
+          </div>
+
           <div className="flex justify-end pt-1">
             <Button size="sm" onClick={() => saveHead.mutate()} disabled={saveHead.isPending}>
               {saveHead.isPending ? (

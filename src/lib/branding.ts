@@ -21,6 +21,8 @@ export type LetterheadCache = {
   email?: string;
   website?: string;
   legalId?: string;
+  footer?: string;
+  watermarkUrl?: string;
 };
 
 let companyLetterhead: LetterheadCache = {};

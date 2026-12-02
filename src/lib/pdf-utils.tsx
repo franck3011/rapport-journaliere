@@ -230,6 +230,26 @@ function ReportPdfDocument({
   return (
     <Document>
       <Page size="A4" style={styles.page}>
+        {getBrandingLetterhead().watermarkUrl ? (
+          <Image
+            src={getBrandingLetterhead().watermarkUrl as string}
+            fixed
+            style={{
+              position: "absolute",
+              top: 180,
+              left: 120,
+              width: 360,
+              opacity: 0.08,
+            }}
+          />
+        ) : null}
+        {getBrandingLetterhead().footer ? (
+          <View fixed style={{ position: "absolute", bottom: 24, left: 40, right: 40 }}>
+            <Text style={{ fontSize: 7, color: "#9ca3af", textAlign: "center" }}>
+              {getBrandingLetterhead().footer}
+            </Text>
+          </View>
+        ) : null}
         <View
           fixed
           style={styles.runningHeader}
