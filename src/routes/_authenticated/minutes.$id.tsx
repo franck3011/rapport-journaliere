@@ -118,7 +118,7 @@ function MinuteDetailPage() {
         <>
           <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
             <div>
-              <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-2">
+              <h1 className="text-xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2">
                 <FileSignature className="h-7 w-7 text-primary" />
                 {m.number}
               </h1>

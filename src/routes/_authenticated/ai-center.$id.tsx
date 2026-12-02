@@ -62,7 +62,7 @@ function RunPage() {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{run.title}</h1>
+          <h1 className="text-lg sm:text-2xl font-semibold">{run.title}</h1>
           <p className="text-sm text-muted-foreground">
             Période {run.period_start} → {run.period_end} · Exécution {run.id.slice(0, 8)}
           </p>
@@ -96,7 +96,7 @@ function RunPage() {
                 : t.status === "running" || t.status === "retrying" ? <Loader2 className="mt-0.5 h-5 w-5 animate-spin text-primary" />
                 : <Circle className="mt-0.5 h-5 w-5 text-muted-foreground" />}
               <div className="flex-1">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{AGENT_NAME[t.agent_code] ?? t.agent_code}</span>
                   <span className="text-xs text-muted-foreground">{TASK_STATUS[t.status] ?? t.status}{t.attempt_count > 1 ? ` · tentative ${t.attempt_count}` : ""}</span>
                 </div>

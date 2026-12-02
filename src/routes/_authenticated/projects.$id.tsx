@@ -81,7 +81,7 @@ function ProjectPage() {
 
       <div>
         <div className="font-mono text-xs text-muted-foreground">{p.code}</div>
-        <h1 className="text-2xl font-semibold">{p.title}</h1>
+        <h1 className="text-lg sm:text-2xl font-semibold">{p.title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <Badge variant="outline">{STATUS_LABEL[p.status]}</Badge>
           <span className={`rounded px-2 py-0.5 text-xs ${HEALTH_TONE[p.health]}`}>{HEALTH_LABEL[p.health]}</span>
@@ -182,7 +182,7 @@ function ProjectPage() {
               }} />
             </label>
             {data.files.map((f) => (
-              <div key={f.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
+              <div key={f.id} className="flex flex-wrap items-center justify-between rounded-md border p-2 text-sm">
                 <span className="truncate">{f.file_name} <span className="text-xs text-muted-foreground">· {(f.size_bytes / 1024 / 1024).toFixed(2)} Mo</span></span>
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" onClick={async () => { try { window.open(await fileUrl(f.storage_path), "_blank"); } catch (e) { toast.error((e as Error).message); } }}><Download className="h-4 w-4" /></Button>

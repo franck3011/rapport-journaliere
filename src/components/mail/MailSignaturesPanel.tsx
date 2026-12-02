@@ -169,7 +169,7 @@ export function MailSignaturesPanel({ accounts }: { accounts: MailAccount[] }) {
               <Label htmlFor="s-body">Contenu</Label>
               <Textarea id="s-body" rows={6} value={body} onChange={(e) => setBody(e.target.value)} />
             </div>
-            <div className="flex items-center justify-between rounded-lg border p-3">
+            <div className="flex flex-wrap items-center justify-between rounded-lg border p-3">
               <div>
                 <p className="text-sm font-medium">Signature par défaut</p>
                 <p className="text-xs text-muted-foreground">

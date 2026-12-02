@@ -98,7 +98,7 @@ export function BudgetForm({ initial }: { initial?: LoadedReport }) {
             {DOC_TYPE_LABEL.budget}
             {docNumber ? ` · ${docNumber}` : ""}
           </p>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-lg sm:text-2xl font-semibold">
             {initial ? "Modifier la fiche de budget" : "Nouvelle fiche de budget"}
           </h1>
         </div>

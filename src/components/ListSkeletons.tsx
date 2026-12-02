@@ -8,7 +8,7 @@ export function ReportListSkeleton({ count = 6 }: { count?: number }) {
           key={i}
           className="rounded-lg border border-border bg-card p-4 space-y-2"
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Skeleton className="h-5 w-2/3" />
             <Skeleton className="h-4 w-20" />
           </div>

@@ -28,7 +28,7 @@ function EmployeePage() {
         <ArrowLeft className="h-4 w-4" /> Retour à l'entreprise
       </Link>
       <header>
-        <h1 className="text-2xl font-bold">{data.employee.name}</h1>
+        <h1 className="text-lg sm:text-2xl font-bold">{data.employee.name}</h1>
         <p className="text-sm text-muted-foreground">{data.employee.email}</p>
       </header>
 
@@ -46,7 +46,7 @@ function EmployeePage() {
               {data.reports.map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between border rounded p-3"
+                  className="flex flex-wrap items-center justify-between border rounded p-3"
                 >
                   <div className="min-w-0">
                     <div className="font-medium truncate">{r.title}</div>

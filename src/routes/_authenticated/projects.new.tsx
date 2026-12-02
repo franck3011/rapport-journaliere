@@ -50,8 +50,8 @@ function NewProject() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4 md:p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Nouveau projet</h1>
+      <div className="flex flex-wrap items-center justify-between">
+        <h1 className="text-lg sm:text-2xl font-semibold">Nouveau projet</h1>
         <Button variant="ghost" asChild><Link to="/projects">Annuler</Link></Button>
       </div>
       <div className="flex gap-2">

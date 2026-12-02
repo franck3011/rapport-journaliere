@@ -869,7 +869,7 @@ export function ReportForm({
       {/* Intro */}
       <Card>
         <CardContent className="py-5 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Label className="text-base">Paragraphe d'ouverture</Label>
             <div className="flex items-center gap-2">
               <DictationButton
@@ -903,7 +903,7 @@ export function ReportForm({
         {form.sections.map((section, sIdx) => (
           <Card key={section.key}>
             <CardContent className="py-5 space-y-4">
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <Input
                   className="text-base font-semibold border-0 shadow-none focus-visible:ring-0 px-0 h-auto"
                   placeholder="Titre de la section"
@@ -924,7 +924,7 @@ export function ReportForm({
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between">
                   <Label>Description</Label>
                   <div className="flex items-center gap-2">
                     <DictationButton
@@ -1013,7 +1013,7 @@ export function ReportForm({
       {/* Conclusion */}
       <Card>
         <CardContent className="py-5 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Label className="text-base">Paragraphe de clôture</Label>
             <div className="flex items-center gap-2">
               <DictationButton

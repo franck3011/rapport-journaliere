@@ -39,7 +39,7 @@ function MinutesDashboardPage() {
             <ArrowLeft className="h-4 w-4 mr-1" /> Retour aux PV
           </Link>
         </Button>
-        <h1 className="text-3xl font-semibold tracking-tight flex items-center gap-2">
+        <h1 className="text-xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2">
           <FileSignature className="h-7 w-7 text-primary" />
           Tableau de bord — Procès-verbaux
         </h1>
@@ -132,7 +132,7 @@ function MinutesDashboardPage() {
                     {stats.byAuthor.slice(0, 10).map((a) => (
                       <div
                         key={a.authorId}
-                        className="flex items-center justify-between text-sm border-b border-border/50 pb-2 last:border-0"
+                        className="flex flex-wrap items-center justify-between text-sm border-b border-border/50 pb-2 last:border-0"
                       >
                         <span className="truncate">{a.authorName}</span>
                         <span className="font-semibold tabular-nums">
@@ -163,7 +163,7 @@ function StatCard({
   return (
     <Card>
       <CardContent className="py-5">
-        <div className="flex items-center justify-between mb-1">
+        <div className="flex flex-wrap items-center justify-between mb-1">
           <span className="text-sm text-muted-foreground">{label}</span>
           {icon}
         </div>

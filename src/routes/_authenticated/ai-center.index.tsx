@@ -76,7 +76,7 @@ function AICenter() {
       <div className="flex items-center gap-3">
         <div className="rounded-lg bg-primary/10 p-2 text-primary"><Bot className="h-6 w-6" /></div>
         <div>
-          <h1 className="text-2xl font-semibold">Centre d'intelligence artificielle</h1>
+          <h1 className="text-lg sm:text-2xl font-semibold">Centre d'intelligence artificielle</h1>
           <p className="text-sm text-muted-foreground">Un Orchestrateur pilote 6 agents spécialisés pour produire vos rapports.</p>
         </div>
       </div>
@@ -133,7 +133,7 @@ function AICenter() {
               const active = (s?.running ?? 0) > 0;
               return (
                 <div key={a.code} className={`rounded-md border p-3 ${a.code === "orchestrator" ? "border-primary/40 bg-primary/5" : ""}`}>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-medium">{a.name} <span className="text-xs text-muted-foreground">· {a.role}</span></div>
                     <Badge variant={!a.is_enabled ? "outline" : active ? "default" : "secondary"}>
                       {!a.is_enabled ? "Désactivé" : active ? "En cours" : "Disponible"}
@@ -158,7 +158,7 @@ function AICenter() {
           ) : (
             <div className="divide-y">
               {q.data.runs.map((r) => (
-                <Link key={r.id} to="/ai-center/$id" params={{ id: r.id }} className="flex items-center justify-between gap-3 py-3 hover:bg-muted/50">
+                <Link key={r.id} to="/ai-center/$id" params={{ id: r.id }} className="flex flex-wrap items-center justify-between gap-3 py-3 hover:bg-muted/50">
                   <div>
                     <div className="font-medium">{r.title}</div>
                     <div className="text-xs text-muted-foreground">

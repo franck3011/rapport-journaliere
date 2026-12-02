@@ -351,7 +351,7 @@ export function ComposeMailDialog({ open, onOpenChange, accounts, seed }: Props)
                 {files.map((f, i) => (
                   <li
                     key={`${f.filename}-${i}`}
-                    className="flex items-center justify-between rounded border px-2 py-1"
+                    className="flex flex-wrap items-center justify-between rounded border px-2 py-1"
                   >
                     <span className="truncate">
                       {f.filename}{" "}
@@ -372,7 +372,7 @@ export function ComposeMailDialog({ open, onOpenChange, accounts, seed }: Props)
           </div>
 
           <div className="space-y-3 rounded-lg border p-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <CalendarClock className="h-4 w-4 text-primary" /> Programmer l'envoi
               </div>

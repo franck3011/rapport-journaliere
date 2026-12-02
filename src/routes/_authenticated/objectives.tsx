@@ -340,7 +340,7 @@ function ObjectiveCard({
   return (
     <Card>
       <CardContent className="p-4 space-y-2">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="font-medium truncate">{row.title}</div>
             <div className="text-xs text-muted-foreground">{row.owner_name}</div>

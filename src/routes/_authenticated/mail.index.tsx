@@ -127,7 +127,7 @@ function MailDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">
+        <h1 className="flex items-center gap-2 text-lg sm:text-2xl font-semibold">
           <Mail className="h-6 w-6 text-primary" /> Messagerie
         </h1>
         <div className="flex flex-wrap items-center gap-2">

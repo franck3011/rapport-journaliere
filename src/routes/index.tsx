@@ -107,7 +107,7 @@ function Hero({ authed }: { authed: boolean }) {
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             Assistant IA intégré · Made in Côte d'Ivoire
           </div>
-          <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">
+          <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight md:text-6xl">
             Les rapports quotidiens de votre équipe, <span className="text-primary">enfin simples</span>.
           </h1>
           <p className="mt-5 text-lg text-muted-foreground md:text-xl">

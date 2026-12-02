@@ -281,7 +281,7 @@ function ReportsListPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-8 py-8">
       <div className="grid grid-cols-1 gap-4 mb-8 sm:flex sm:flex-wrap sm:items-start sm:justify-between">
-        <div className="flex items-center justify-between gap-3 sm:block">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:block">
           <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-3xl">
             Rapports journaliers
           </h1>
@@ -581,7 +581,7 @@ function ReportsListPage() {
                   )}
                 >
                   <CardContent className="p-5 flex flex-col flex-1">
-                    <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
                         <Checkbox
                           checked={isSel}

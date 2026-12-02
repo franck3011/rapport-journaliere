@@ -61,7 +61,7 @@ export function ReportActionsCard({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base flex items-center gap-2">
             <ListChecks className="h-4 w-4 text-primary" />
             Actions décidées

@@ -106,7 +106,7 @@ function PricingPage() {
       <PublicNav authed={authed} />
       <main className="mx-auto max-w-6xl px-4 py-16 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
+          <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight md:text-5xl">
             Une formule pour chaque équipe
           </h1>
           <p className="mt-4 text-muted-foreground">

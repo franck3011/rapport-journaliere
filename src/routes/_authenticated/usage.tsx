@@ -75,7 +75,7 @@ function UsagePage() {
               <p className="text-sm text-muted-foreground">Aucune entreprise enregistrée.</p>
             )}
             {data.plans.map((plan) => (
-              <div key={plan.name} className="flex items-center justify-between text-sm">
+              <div key={plan.name} className="flex flex-wrap items-center justify-between text-sm">
                 <span>{plan.name}</span>
                 <span className="font-medium tabular-nums">{plan.count}</span>
               </div>

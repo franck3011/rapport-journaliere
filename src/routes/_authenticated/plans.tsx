@@ -164,7 +164,7 @@ function PlansPage() {
                 className={isCurrent ? "border-primary shadow-md" : ""}
               >
                 <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle className="flex items-center gap-2 text-lg">
                       {p.name}
                     </CardTitle>

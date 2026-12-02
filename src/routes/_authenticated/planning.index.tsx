@@ -147,7 +147,7 @@ function PlanningPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
+          <h1 className="flex items-center gap-2 text-lg sm:text-2xl font-bold">
             <CalendarDays className="h-6 w-6 text-primary" />
             Planning
           </h1>
@@ -186,7 +186,7 @@ function PlanningPage() {
           {plans.map((plan) => (
             <Card key={plan.id} className="flex flex-col">
               <CardContent className="flex flex-1 flex-col gap-3 p-5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between">
                   <span className="flex items-center gap-2 text-sm font-medium text-primary">
                     <Circle className="h-3.5 w-3.5" />
                     {formatLongDate(plan.report_date)}

@@ -242,7 +242,7 @@ function AgendaPage() {
             {(list as any[]).map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-md border px-2.5 py-1.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border px-2.5 py-1.5"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   {item.time && (

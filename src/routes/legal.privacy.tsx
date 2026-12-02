@@ -26,7 +26,7 @@ function PrivacyPage() {
     <div className="min-h-dvh bg-background text-foreground">
       <PublicNav authed={authed} />
       <main className="mx-auto max-w-3xl px-4 py-16 md:py-20">
-        <h1 className="text-4xl font-semibold tracking-tight">Politique de confidentialité</h1>
+        <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight">Politique de confidentialité</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Dernière mise à jour : {new Date().toLocaleDateString("fr-FR")}
         </p>

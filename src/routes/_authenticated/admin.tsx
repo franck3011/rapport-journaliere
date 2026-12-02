@@ -72,7 +72,7 @@ function AdminPage() {
     return (
       <div className="max-w-6xl mx-auto p-6 md:p-10 space-y-6">
         <header>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-lg sm:text-2xl font-bold flex items-center gap-2">
             <ShieldAlert className="h-6 w-6 text-primary" /> Administration plateforme
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -87,7 +87,7 @@ function AdminPage() {
   return (
     <div className="max-w-6xl mx-auto p-6 md:p-10 space-y-6">
       <header>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
+        <h1 className="text-lg sm:text-2xl font-bold flex items-center gap-2">
           <ShieldAlert className="h-6 w-6 text-primary" /> Administration plateforme
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -342,7 +342,7 @@ function AdminsPanel() {
             {admins.map((a) => (
               <div
                 key={a.user_id}
-                className="flex items-center justify-between border rounded p-3"
+                className="flex flex-wrap items-center justify-between border rounded p-3"
               >
                 <div>
                   <div className="font-medium">{a.full_name || "—"}</div>
@@ -437,7 +437,7 @@ function ReservedNamesPanel() {
               {rows.map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between rounded border p-2.5"
+                  className="flex flex-wrap items-center justify-between rounded border p-2.5"
                 >
                   <div className="min-w-0">
                     <div className="font-medium truncate">{r.display_name}</div>

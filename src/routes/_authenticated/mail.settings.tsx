@@ -125,7 +125,7 @@ function MailSettings() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-2xl font-semibold">
+          <h1 className="flex items-center gap-2 text-lg sm:text-2xl font-semibold">
             <Settings2 className="h-6 w-6 text-primary" /> Comptes & paramètres
           </h1>
           <p className="text-sm text-muted-foreground">

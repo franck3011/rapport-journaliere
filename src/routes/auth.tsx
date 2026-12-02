@@ -405,7 +405,7 @@ function AuthPage() {
               </div>
               {mode !== "forgot" && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between">
                     <Label htmlFor="password">Mot de passe</Label>
                     {mode === "signin" && (
                       <button

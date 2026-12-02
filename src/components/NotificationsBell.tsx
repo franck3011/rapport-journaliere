@@ -89,7 +89,7 @@ export function NotificationsBell({ collapsed = false }: { collapsed?: boolean }
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" side="right" className="w-80 p-0">
-        <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between border-b border-border px-3 py-2">
           <span className="text-sm font-semibold">Notifications</span>
           {unread > 0 && (
             <Button

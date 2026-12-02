@@ -68,7 +68,7 @@ function ProjectsPage() {
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-primary/10 p-2 text-primary"><Briefcase className="h-5 w-5" /></div>
           <div>
-            <h1 className="text-2xl font-semibold">Projets</h1>
+            <h1 className="text-lg sm:text-2xl font-semibold">Projets</h1>
             <p className="text-sm text-muted-foreground">Montage, pilotage et suivi de vos projets.</p>
           </div>
         </div>
@@ -157,7 +157,7 @@ function KanbanCard({ p }: { p: Project }) {
   return (
     <Link to="/projects/$id" params={{ id: p.id }}>
       <Card className="transition hover:shadow-md"><CardContent className="space-y-2 p-3">
-        <div className="flex items-center justify-between text-xs text-muted-foreground"><span className="font-mono">{p.code}</span><span className={`rounded px-1.5 py-0.5 ${HEALTH_TONE[p.health]}`}>{HEALTH_LABEL[p.health]}</span></div>
+        <div className="flex flex-wrap items-center justify-between text-xs text-muted-foreground"><span className="font-mono">{p.code}</span><span className={`rounded px-1.5 py-0.5 ${HEALTH_TONE[p.health]}`}>{HEALTH_LABEL[p.health]}</span></div>
         <div className="font-medium leading-tight">{p.title}</div>
         {p.client && <div className="text-xs text-muted-foreground">{p.client}</div>}
         <Progress value={p.progress} className="h-1.5" />

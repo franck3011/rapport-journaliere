@@ -259,7 +259,7 @@ export function MinuteForm({ open, onOpenChange, reportId, reportTitle, minute }
 
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between">
               <Label>Personnes présentes</Label>
               <Button
                 type="button"
@@ -340,7 +340,7 @@ export function MinuteForm({ open, onOpenChange, reportId, reportTitle, minute }
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between">
               <Label htmlFor="pv-decisions">Décisions / mesures prises</Label>
               <DictationButton
                 label="Dicter"

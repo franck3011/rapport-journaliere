@@ -231,7 +231,7 @@ export function MfaGate({ onVerified }: Props) {
             autoFocus
           />
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           <Button onClick={challengeExisting} disabled={busy || code.length !== 6}>
             {busy && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             Valider

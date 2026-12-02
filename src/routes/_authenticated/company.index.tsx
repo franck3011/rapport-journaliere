@@ -725,7 +725,7 @@ function InvitationRow({ inv }: { inv: any }) {
   const revokeFn = useServerFn(revokeInvitation);
   const link = `${window.location.origin}/invite/${inv.token}`;
   return (
-    <div className="flex items-center justify-between gap-2 border rounded p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 border rounded p-2">
       <div className="min-w-0">
         <div className="font-medium truncate">{inv.email}</div>
         <div className="text-xs text-muted-foreground">

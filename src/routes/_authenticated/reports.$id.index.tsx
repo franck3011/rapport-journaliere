@@ -531,14 +531,14 @@ export function ReportDetailPage({
       </div>
 
       <div className="border-b border-border pb-4">
-        <div className="flex items-center justify-between gap-4 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
           <CompanyLogo className="h-14 w-auto" />
               <CompanyLetterhead className="mt-1" />
           <div className="text-sm text-primary font-medium">
             {r.created_at ? `${new Date(r.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ` : ""}{formatLongDate(r.report_date)}
           </div>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight mt-1">{r.title}</h1>
+        <h1 className="text-xl sm:text-3xl font-bold tracking-tight mt-1">{r.title}</h1>
         <div className="text-sm text-muted-foreground mt-2 flex flex-wrap items-center gap-2">
           <span>
             Par <span className="font-medium text-foreground">{r.author_name}</span>

@@ -69,7 +69,7 @@ function DirectionPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-6">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight">Vue direction</h1>
+        <h1 className="text-xl sm:text-3xl font-bold tracking-tight">Vue direction</h1>
         <p className="text-muted-foreground mt-1">
           Conformité de remise et validation des rapports sur la période choisie.
         </p>
@@ -126,7 +126,7 @@ function DirectionPage() {
                 .sort((a, b) => b.compliance_rate - a.compliance_rate)
                 .map((d) => (
                   <div key={d.department} className="space-y-1">
-                    <div className="flex items-center justify-between text-sm">
+                    <div className="flex flex-wrap items-center justify-between text-sm">
                       <span className="font-medium">{d.department}</span>
                       <span className="text-muted-foreground">
                         {d.submitted} soumis · {d.approved} validés · {d.pending} en attente ·{" "}
@@ -149,7 +149,7 @@ function DirectionPage() {
                 .map((l) => (
                   <div
                     key={l.level}
-                    className="flex items-center justify-between rounded-md border border-border/60 px-3 py-2 text-sm"
+                    className="flex flex-wrap items-center justify-between rounded-md border border-border/60 px-3 py-2 text-sm"
                   >
                     <span className="font-medium">{levelLabel(l.level)}</span>
                     <span className="text-muted-foreground">

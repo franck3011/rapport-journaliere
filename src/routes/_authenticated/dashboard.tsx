@@ -66,7 +66,7 @@ function Tile({
     <Link to={to} className="block">
       <Card className="h-full transition-colors hover:border-primary/40">
         <CardContent className="space-y-1 p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between">
             <span className="text-sm text-muted-foreground">{label}</span>
             <Icon className={`h-5 w-5 ${tone}`} />
           </div>

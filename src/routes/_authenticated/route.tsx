@@ -182,7 +182,7 @@ function AuthenticatedLayout() {
           />
           <aside className="absolute inset-y-0 left-0 w-72 bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col shadow-xl animate-fade-in">
 
-            <div className="flex items-center justify-between px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between px-4 py-3">
               <span className="font-semibold">Menu</span>
               <Button
                 size="icon"

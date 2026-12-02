@@ -26,7 +26,7 @@ export function PlanDocumentView({
         <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
           {periodLabel}
         </p>
-        <h1 className="mt-2 text-2xl font-semibold leading-tight">{title || "(sans titre)"}</h1>
+        <h1 className="mt-2 text-lg sm:text-2xl font-semibold leading-tight">{title || "(sans titre)"}</h1>
       </header>
 
       {intro && (
