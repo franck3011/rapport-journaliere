@@ -164,7 +164,7 @@ function LetterheadPage() {
 
   if (!isOwner) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             Seul le propriétaire de l'entreprise peut modifier le papier en-tête.
@@ -175,7 +175,7 @@ function LetterheadPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-4 px-3 py-5 sm:px-4 md:px-8">
+    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6 md:p-8">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Papier en-tête</h1>
         <span className="text-xs text-muted-foreground">
@@ -185,11 +185,11 @@ function LetterheadPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_400px]">
         <Card>
-          <CardHeader className="pb-3">
+          <CardHeader className="pb-2">
             <CardTitle className="text-base">Informations imprimées</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
+          <CardContent className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3 rounded-md border bg-muted/20 p-3">
               <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
                 {logoUrl ? (
                   <img src={logoUrl} alt="Logo" className="h-full w-full object-contain" />
@@ -286,7 +286,7 @@ function LetterheadPage() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed p-4">
               <span className="text-sm text-muted-foreground">Filigrane :</span>
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded border bg-muted/40">
                 {head.watermarkUrl ? (
@@ -461,27 +461,30 @@ function LineField({
   rows?: number;
 }) {
   return (
-    <div className="flex items-start gap-2">
-      <div className="min-w-0 flex-1 space-y-1">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        {multiline ? (
-          <textarea
-            value={value}
-            rows={rows}
-            onChange={(e) => onChange(e.target.value)}
-            className="w-full resize-y rounded-md border border-input bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-xs text-muted-foreground">{label}</span>
+        <label className="flex shrink-0 items-center gap-1.5">
+          <span className="font-mono text-[10px] text-muted-foreground">{color}</span>
+          <input
+            type="color"
+            value={color}
+            onChange={(e) => onColor(e.target.value)}
+            title="Couleur de cette ligne"
+            className="h-7 w-9 cursor-pointer rounded border border-input bg-background"
           />
-        ) : (
-          <Input value={value} onChange={(e) => onChange(e.target.value)} className="h-9" />
-        )}
+        </label>
       </div>
-      <input
-        type="color"
-        value={color}
-        onChange={(e) => onColor(e.target.value)}
-        title="Couleur de cette ligne"
-        className="mt-5 h-8 w-10 shrink-0 cursor-pointer rounded border border-input bg-background"
-      />
+      {multiline ? (
+        <textarea
+          value={value}
+          rows={rows}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      ) : (
+        <Input value={value} onChange={(e) => onChange(e.target.value)} />
+      )}
     </div>
   );
 }
