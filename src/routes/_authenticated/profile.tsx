@@ -237,7 +237,7 @@ function ProfilePage() {
             </Button>
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-medium">Mes demandes</div>
+            <div className="min-w-0 truncate text-sm font-medium">Mes demandes</div>
             {verif.isLoading && <div className="text-sm text-muted-foreground">Chargement…</div>}
             {!verif.isLoading && (verif.data ?? []).length === 0 && (
               <div className="text-sm text-muted-foreground">Aucune demande pour le moment.</div>

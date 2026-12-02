@@ -262,7 +262,7 @@ function MailSettings() {
                 </div>
                 <div className="flex items-end justify-between gap-3 rounded-lg border p-3">
                   <div>
-                    <p className="text-sm font-medium">Compte actif</p>
+                    <p className="min-w-0 truncate text-sm font-medium">Compte actif</p>
                     <p className="text-xs text-muted-foreground">
                       Désactivé, ce compte est exclu de la boîte unifiée.
                     </p>

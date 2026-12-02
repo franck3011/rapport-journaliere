@@ -282,7 +282,7 @@ function DocumentsPage() {
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
         <Card className="h-fit">
           <CardContent className="space-y-3 p-4">
-            <p className="text-sm font-medium">Dossiers</p>
+            <p className="min-w-0 truncate text-sm font-medium">Dossiers</p>
             <button
               className={`w-full rounded px-2 py-1.5 text-left text-sm ${
                 folderId === null ? "bg-primary/10 text-primary" : "hover:bg-muted"
