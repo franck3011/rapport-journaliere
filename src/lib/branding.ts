@@ -25,6 +25,12 @@ export type LetterheadCache = {
   watermarkUrl?: string;
   textColor?: string;
   footerColor?: string;
+  nameColor?: string;
+  addressColor?: string;
+  phoneColor?: string;
+  emailColor?: string;
+  websiteColor?: string;
+  legalIdColor?: string;
 };
 
 let companyLetterhead: LetterheadCache = {};

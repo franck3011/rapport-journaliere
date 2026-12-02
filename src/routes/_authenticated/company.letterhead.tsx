@@ -27,7 +27,12 @@ type Head = {
   legalId: string;
   footer: string;
   watermarkUrl: string;
-  textColor: string;
+  nameColor: string;
+  addressColor: string;
+  phoneColor: string;
+  emailColor: string;
+  websiteColor: string;
+  legalIdColor: string;
   footerColor: string;
 };
 
@@ -39,7 +44,12 @@ const EMPTY: Head = {
   legalId: "",
   footer: "",
   watermarkUrl: "",
-  textColor: "#4b5563",
+  nameColor: "#111827",
+  addressColor: "#4b5563",
+  phoneColor: "#4b5563",
+  emailColor: "#4b5563",
+  websiteColor: "#4b5563",
+  legalIdColor: "#4b5563",
   footerColor: "#9ca3af",
 };
 
@@ -69,7 +79,12 @@ function LetterheadPage() {
       legalId: lh.legalId ?? "",
       footer: lh.footer ?? "",
       watermarkUrl: lh.watermarkUrl ?? "",
-      textColor: lh.textColor ?? "#4b5563",
+      nameColor: lh.nameColor ?? lh.textColor ?? "#111827",
+      addressColor: lh.addressColor ?? lh.textColor ?? "#4b5563",
+      phoneColor: lh.phoneColor ?? lh.textColor ?? "#4b5563",
+      emailColor: lh.emailColor ?? lh.textColor ?? "#4b5563",
+      websiteColor: lh.websiteColor ?? lh.textColor ?? "#4b5563",
+      legalIdColor: lh.legalIdColor ?? lh.textColor ?? "#4b5563",
       footerColor: lh.footerColor ?? "#9ca3af",
     });
     setLogoUrl((branding as any).logoUrl ?? null);
@@ -133,11 +148,15 @@ function LetterheadPage() {
     }
   }
 
-  const lines = useMemo(
+  const rows = useMemo(
     () =>
-      [head.address, head.phone, head.email, head.website, head.legalId]
-        .map((v) => v.trim())
-        .filter(Boolean),
+      [
+        { key: "address" as const, text: head.address, color: head.addressColor },
+        { key: "phone" as const, text: head.phone, color: head.phoneColor },
+        { key: "email" as const, text: head.email, color: head.emailColor },
+        { key: "website" as const, text: head.website, color: head.websiteColor },
+        { key: "legalId" as const, text: head.legalId, color: head.legalIdColor },
+      ].filter((row) => row.text.trim().length > 0),
     [head],
   );
 
@@ -158,16 +177,13 @@ function LetterheadPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4 px-3 py-5 sm:px-4 md:px-8">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">
-          Papier en-tête
-        </h1>
+        <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Papier en-tête</h1>
         <span className="text-xs text-muted-foreground">
           Appliqué à vos rapports, plannings et factures
         </span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_400px]">
-        {/* ---------- Formulaire ---------- */}
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">Informations imprimées</CardTitle>
@@ -213,37 +229,60 @@ function LetterheadPage() {
               )}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FieldArea label="Adresse" value={head.address} onChange={(v) => setHead((p) => ({ ...p, address: v }))} placeholder="Abidjan, Cocody — BP 1234" />
-              <Field label="Téléphone" value={head.phone} onChange={(v) => setHead((p) => ({ ...p, phone: v }))} placeholder="+225 07 00 00 00 00" />
-              <Field label="E-mail" value={head.email} onChange={(v) => setHead((p) => ({ ...p, email: v }))} placeholder="contact@entreprise.ci" />
-              <Field label="Site web" value={head.website} onChange={(v) => setHead((p) => ({ ...p, website: v }))} placeholder="www.entreprise.ci" />
-              <Field label="Identifiant légal (RCCM / NIF)" value={head.legalId} onChange={(v) => setHead((p) => ({ ...p, legalId: v }))} placeholder="CI-ABJ-2026-B-12345" />
+            <ColorLine
+              label="Nom de l'entreprise"
+              value={head.nameColor}
+              onChange={(v) => setHead((p) => ({ ...p, nameColor: v }))}
+            />
+
+            <div className="space-y-2">
+              <LineField
+                label="Adresse"
+                value={head.address}
+                color={head.addressColor}
+                multiline
+                onChange={(v) => setHead((p) => ({ ...p, address: v }))}
+                onColor={(v) => setHead((p) => ({ ...p, addressColor: v }))}
+              />
+              <LineField
+                label="Téléphone"
+                value={head.phone}
+                color={head.phoneColor}
+                onChange={(v) => setHead((p) => ({ ...p, phone: v }))}
+                onColor={(v) => setHead((p) => ({ ...p, phoneColor: v }))}
+              />
+              <LineField
+                label="E-mail"
+                value={head.email}
+                color={head.emailColor}
+                onChange={(v) => setHead((p) => ({ ...p, email: v }))}
+                onColor={(v) => setHead((p) => ({ ...p, emailColor: v }))}
+              />
+              <LineField
+                label="Site web"
+                value={head.website}
+                color={head.websiteColor}
+                onChange={(v) => setHead((p) => ({ ...p, website: v }))}
+                onColor={(v) => setHead((p) => ({ ...p, websiteColor: v }))}
+              />
+              <LineField
+                label="Identifiant légal (RCCM / NIF)"
+                value={head.legalId}
+                color={head.legalIdColor}
+                onChange={(v) => setHead((p) => ({ ...p, legalId: v }))}
+                onColor={(v) => setHead((p) => ({ ...p, legalIdColor: v }))}
+              />
             </div>
 
-            <label className="block space-y-1 text-sm">
-              <span className="text-muted-foreground">
-                Pied de page (une ligne par retour à la ligne)
-              </span>
-              <textarea
+            <div className="space-y-2 border-t pt-3">
+              <LineField
+                label="Pied de page (une ligne par retour à la ligne)"
                 value={head.footer}
-                onChange={(e) => setHead((p) => ({ ...p, footer: e.target.value }))}
+                color={head.footerColor}
+                multiline
                 rows={3}
-                placeholder={"Siège social : Abidjan\nRCCM CI-ABJ-2026-B-12345\nNIF 194646"}
-                className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <ColorField
-                label="Couleur des coordonnées"
-                value={head.textColor}
-                onChange={(v) => setHead((p) => ({ ...p, textColor: v }))}
-              />
-              <ColorField
-                label="Couleur du pied de page"
-                value={head.footerColor}
-                onChange={(v) => setHead((p) => ({ ...p, footerColor: v }))}
+                onChange={(v) => setHead((p) => ({ ...p, footer: v }))}
+                onColor={(v) => setHead((p) => ({ ...p, footerColor: v }))}
               />
             </div>
 
@@ -298,7 +337,6 @@ function LetterheadPage() {
           </CardContent>
         </Card>
 
-        {/* ---------- Aperçu temps réel ---------- */}
         <Card className="lg:sticky lg:top-4 lg:self-start">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
@@ -311,7 +349,6 @@ function LetterheadPage() {
               className="relative mx-auto w-full overflow-hidden rounded-sm border bg-white shadow-sm"
               style={{ aspectRatio: "210 / 297" }}
             >
-              {/* filigrane */}
               {head.watermarkUrl && (
                 <img
                   src={head.watermarkUrl}
@@ -320,7 +357,6 @@ function LetterheadPage() {
                 />
               )}
 
-              {/* en-tête */}
               <div className="relative p-4">
                 <div className="flex items-start justify-between gap-2">
                   {logoUrl ? (
@@ -335,9 +371,19 @@ function LetterheadPage() {
                 </div>
 
                 <div className="mt-2 space-y-0.5">
-                  {companyName && <div className="text-[9px] font-semibold" style={{ color: head.textColor }}>{companyName}</div>}
-                  {lines.map((line, i) => (
-                    <div key={i} className="text-[7px] leading-tight" style={{ color: head.textColor }}>{line}</div>
+                  {companyName && (
+                    <div className="text-[9px] font-semibold" style={{ color: head.nameColor }}>
+                      {companyName}
+                    </div>
+                  )}
+                  {rows.map((row) => (
+                    <div
+                      key={row.key}
+                      className="whitespace-pre-line text-[7px] leading-tight"
+                      style={{ color: row.color }}
+                    >
+                      {row.text}
+                    </div>
                   ))}
                 </div>
 
@@ -352,7 +398,6 @@ function LetterheadPage() {
                 </div>
               </div>
 
-              {/* pied de page */}
               {head.footer && (
                 <div className="absolute inset-x-0 bottom-2 px-4">
                   <div
@@ -375,51 +420,7 @@ function LetterheadPage() {
   );
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-}) {
-  return (
-    <label className="space-y-1 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <Input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-    </label>
-  );
-}
-
-function FieldArea({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-}) {
-  return (
-    <label className="space-y-1 text-sm sm:col-span-2">
-      <span className="text-muted-foreground">{label}</span>
-      <textarea
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        rows={2}
-        placeholder={placeholder}
-        className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      />
-    </label>
-  );
-}
-
-function ColorField({
+function ColorLine({
   label,
   value,
   onChange,
@@ -429,15 +430,58 @@ function ColorField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <div className="flex items-center gap-2 text-sm">
       <span className="text-muted-foreground">{label}</span>
       <input
         type="color"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-8 w-12 cursor-pointer rounded border border-input bg-background"
+        className="h-7 w-10 cursor-pointer rounded border border-input bg-background"
       />
       <span className="font-mono text-xs text-muted-foreground">{value}</span>
-    </label>
+    </div>
+  );
+}
+
+function LineField({
+  label,
+  value,
+  color,
+  onChange,
+  onColor,
+  multiline = false,
+  rows = 2,
+}: {
+  label: string;
+  value: string;
+  color: string;
+  onChange: (value: string) => void;
+  onColor: (value: string) => void;
+  multiline?: boolean;
+  rows?: number;
+}) {
+  return (
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1 space-y-1">
+        <span className="text-xs text-muted-foreground">{label}</span>
+        {multiline ? (
+          <textarea
+            value={value}
+            rows={rows}
+            onChange={(e) => onChange(e.target.value)}
+            className="w-full resize-y rounded-md border border-input bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        ) : (
+          <Input value={value} onChange={(e) => onChange(e.target.value)} className="h-9" />
+        )}
+      </div>
+      <input
+        type="color"
+        value={color}
+        onChange={(e) => onColor(e.target.value)}
+        title="Couleur de cette ligne"
+        className="mt-5 h-8 w-10 shrink-0 cursor-pointer rounded border border-input bg-background"
+      />
+    </div>
   );
 }

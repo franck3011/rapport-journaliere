@@ -27,6 +27,13 @@ export type CompanyBranding = {
     textColor?: string;
     /** couleur du pied de page, en hexadécimal */
     footerColor?: string;
+    /** couleurs individuelles, une par information */
+    nameColor?: string;
+    addressColor?: string;
+    phoneColor?: string;
+    emailColor?: string;
+    websiteColor?: string;
+    legalIdColor?: string;
   };
 };
 
@@ -128,6 +135,12 @@ const LetterheadInput = z.object({
   watermarkUrl: z.string().trim().max(2000).optional().default(""),
   textColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#4b5563"),
   footerColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#9ca3af"),
+  nameColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#111827"),
+  addressColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#4b5563"),
+  phoneColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#4b5563"),
+  emailColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#4b5563"),
+  websiteColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#4b5563"),
+  legalIdColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).optional().default("#4b5563"),
 });
 
 /** Papier en-tête : réservé au propriétaire, comme le logo. */

@@ -290,15 +290,23 @@ function ReportPdfDocument({
           <Text style={styles.author}>Par {(report as any).__authorName ?? report.author_name}</Text>
         )}
               {(() => {
-                const head = getBrandingLetterhead();
-                const lines = [head.address, head.phone, head.email, head.website, head.legalId]
-                  .map((v) => String(v ?? "").trim())
-                  .filter(Boolean);
-                if (lines.length === 0) return null;
+                const head = getBrandingLetterhead() as any;
+                const rows = [
+                  { text: head.address, color: head.addressColor || head.textColor },
+                  { text: head.phone, color: head.phoneColor || head.textColor },
+                  { text: head.email, color: head.emailColor || head.textColor },
+                  { text: head.website, color: head.websiteColor || head.textColor },
+                  { text: head.legalId, color: head.legalIdColor || head.textColor },
+                ]
+                  .map((row) => ({ text: String(row.text ?? "").trim(), color: row.color }))
+                  .filter((row) => row.text.length > 0);
+                if (rows.length === 0) return null;
                 return (
                   <View style={{ marginTop: 8 }}>
-                    {lines.map((line, i) => (
-                      <Text key={i} style={{ fontSize: 8, color: (head as any).textColor || "#4b5563" }}>{line}</Text>
+                    {rows.map((row, i) => (
+                      <Text key={i} style={{ fontSize: 8, color: row.color || "#4b5563" }}>
+                        {row.text}
+                      </Text>
                     ))}
                   </View>
                 );
