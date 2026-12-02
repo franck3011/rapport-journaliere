@@ -258,14 +258,14 @@ function ReportPdfDocument({
           }
         />
         <View fixed style={styles.runningFooter}>
-          <Text>Par {report.author_name}</Text>
-          {(report as any).__parts ? null : (
+          {(report as any).__authorHidden ? null : (
+            <Text>Par {(report as any).__authorName ?? report.author_name}</Text>
+          )}
             <Text
               render={({ pageNumber, totalPages }) =>
                 `${pageNumber} / ${totalPages}`
               }
             />
-          )}
         </View>
         {(report as any).__continuation ? null : (
         <View style={styles.header}>
@@ -274,7 +274,9 @@ function ReportPdfDocument({
             <Text style={styles.date}>{formatLongDate(report.report_date)}</Text>
           </View>
           <Text style={styles.title}>{report.title}</Text>
-          <Text style={styles.author}>Par {report.author_name}</Text>
+        {(report as any).__authorHidden ? null : (
+          <Text style={styles.author}>Par {(report as any).__authorName ?? report.author_name}</Text>
+        )}
               {(() => {
                 const head = getBrandingLetterhead();
                 const lines = [head.address, head.phone, head.email, head.website, head.legalId]
@@ -461,11 +463,16 @@ async function inlineReportImages(report: LoadedReport): Promise<LoadedReport> {
 export async function generateReportPdfBlob(
   report: LoadedReport,
   approvals?: ApprovalEntry[],
+  author?: { name?: string | null },
 ): Promise<Blob> {
   if (report.doc_type === "budget") {
     return await pdf(<BudgetPdfDocument report={report} />).toBlob();
   }
   const prepared = await inlineReportImages(report);
+  if (author) {
+    (prepared as any).__authorHidden = author.name === null || author.name === "";
+    if (author.name) (prepared as any).__authorName = author.name;
+  }
   try {
     return await pdf(<ReportPdfDocument report={prepared} approvals={approvals} />).toBlob();
   } catch (e) {
@@ -528,8 +535,9 @@ async function generateInParts(report: LoadedReport, approvals?: ApprovalEntry[]
 export async function downloadReportPdf(
   report: LoadedReport,
   approvals?: ApprovalEntry[],
+  author?: { name?: string | null },
 ) {
-  const blob = await generateReportPdfBlob(report, approvals);
+  const blob = await generateReportPdfBlob(report, approvals, author);
   const prefix = report.doc_type === "budget" ? report.doc_number || "budget" : report.title;
   const filename = `${sanitize(prefix)}-${report.report_date}.pdf`;
   triggerDownload(blob, filename);
@@ -576,8 +584,11 @@ function triggerDownload(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-export async function shareReportPdf(report: LoadedReport) {
-  const blob = await generateReportPdfBlob(report);
+export async function shareReportPdf(
+  report: LoadedReport,
+  author?: { name?: string | null },
+) {
+  const blob = await generateReportPdfBlob(report, undefined, author);
   const file = new File([blob], `${sanitize(report.title)}.pdf`, {
     type: "application/pdf",
   });

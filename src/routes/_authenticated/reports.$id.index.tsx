@@ -174,6 +174,9 @@ export function ReportDetailPage({
   } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [authorDialog, setAuthorDialog] = useState<null | "download" | "share">(null);
+  const [authorName, setAuthorName] = useState("");
+  const [hideAuthor, setHideAuthor] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const [invoicing, setInvoicing] = useState(false);
@@ -242,7 +245,7 @@ export function ReportDetailPage({
       } catch {
         approvals = undefined;
       }
-      await downloadReportPdf(query.data, approvals);
+    await downloadReportPdf(query.data, approvals, hideAuthor ? { name: null } : { name: authorName.trim() || undefined });
     } catch (e: any) {
       toast.error(e?.message ?? "Téléchargement impossible");
     } finally {
@@ -254,7 +257,7 @@ export function ReportDetailPage({
     if (!query.data) return;
     setSharing(true);
     try {
-      await shareReportPdf(query.data);
+    await shareReportPdf(query.data, hideAuthor ? { name: null } : { name: authorName.trim() || undefined });
     } catch (e: any) {
       toast.error(e?.message ?? "Partage impossible");
     } finally {
@@ -395,8 +398,61 @@ export function ReportDetailPage({
             Retour
           </Link>
         </Button>
+      <Dialog open={authorDialog !== null} onOpenChange={(open) => { if (!open) setAuthorDialog(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Avant de générer le document</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="h-4 w-4"
+                checked={hideAuthor}
+                onChange={(event) => setHideAuthor(event.target.checked)}
+              />
+              Ne pas afficher le nom de l'auteur
+            </label>
+
+            {!hideAuthor && (
+              <label className="space-y-1 text-sm">
+                <span className="text-muted-foreground">Nom affiché</span>
+                <Input
+                  value={authorName}
+                  onChange={(event) => setAuthorName(event.target.value)}
+                  placeholder="Laissez vide pour garder le nom d'origine"
+                />
+              </label>
+            )}
+
+            <p className="text-xs text-muted-foreground">
+              La modification ne touche que le document : le rapport enregistré garde son auteur.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={downloading}
+              onClick={() => { setAuthorDialog(null); void handleDownload(); }}
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Télécharger PDF
+            </Button>
+            <Button
+              disabled={sharing}
+              onClick={() => { setAuthorDialog(null); void handleShare(); }}
+            >
+              <Share2 className="mr-2 h-4 w-4" />
+              Partager
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={handleDownload} disabled={downloading}>
+              <Button variant="outline" onClick={() => { setAuthorName(query.data?.author_name ?? ""); setHideAuthor(false); setAuthorDialog("download"); }} disabled={downloading}>
             {downloading ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             ) : (
@@ -404,7 +460,7 @@ export function ReportDetailPage({
             )}
             Télécharger PDF
           </Button>
-          <Button variant="outline" onClick={handleShare} disabled={sharing}>
+              <Button variant="outline" onClick={() => { setAuthorName(query.data?.author_name ?? ""); setHideAuthor(false); setAuthorDialog("share"); }} disabled={sharing}>
             {sharing ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             ) : (
