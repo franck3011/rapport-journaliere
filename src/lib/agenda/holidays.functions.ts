@@ -30,6 +30,38 @@ const DESCRIPTIONS: Array<{ match: RegExp; text: string }> = [
   { match: /proph[eè]te|mawlid|maouloud/i, text: "Anniversaire de la naissance du Prophète Mahomet (Maouloud). Jour férié et chômé." },
 ];
 
+
+/**
+ * L'API renvoie parfois l'intitulé en anglais : on le traduit systématiquement.
+ * La description affichée doit toujours être en français.
+ */
+const NOMS_FR: Array<{ match: RegExp; nom: string }> = [
+  { match: /new year'?s? day|nouvel an/i, nom: "Jour de l'An" },
+  { match: /easter monday|lundi de p[aâ]ques/i, nom: "Lundi de Pâques" },
+  { match: /labou?r day|f[eê]te du travail/i, nom: "Fête du Travail" },
+  { match: /ascension/i, nom: "Ascension" },
+  { match: /whit monday|pentec[oô]te/i, nom: "Lundi de Pentecôte" },
+  { match: /independence|national day|f[eê]te nationale/i, nom: "Fête Nationale" },
+  { match: /assumption|assomption/i, nom: "Assomption" },
+  { match: /all saints|toussaint/i, nom: "Toussaint" },
+  { match: /peace|paix/i, nom: "Journée Nationale de la Paix" },
+  { match: /christmas|no[eë]l/i, nom: "Noël" },
+  { match: /eid al-?fitr|ramadan/i, nom: "Aïd el-Fitr (fin du Ramadan)" },
+  { match: /eid al-?adha|tabaski|sacrifice/i, nom: "Tabaski (Aïd el-Kébir)" },
+  { match: /laylat|destiny|destin|qadr/i, nom: "Lendemain de la Nuit du Destin" },
+  { match: /mawlid|prophet|maouloud/i, nom: "Anniversaire de la naissance du Prophète" },
+  { match: /good friday|vendredi saint/i, nom: "Vendredi Saint" },
+  { match: /africa day|journ[eé]e de l'afrique/i, nom: "Journée de l'Afrique" },
+];
+
+function nomFrancais(localName: string, name: string): string {
+  const haystack = `${localName} ${name}`;
+  const trouve = NOMS_FR.find((entry) => entry.match.test(haystack));
+  if (trouve) return trouve.nom;
+  // Rien de reconnu : on garde l'intitulé local si l'API l'a fourni en français.
+  const local = (localName || name || "").trim();
+  return local || "Jour férié";
+}
 function describe(localName: string, name: string): string {
   const haystack = `${localName} ${name}`;
   const found = DESCRIPTIONS.find((entry) => entry.match.test(haystack));
@@ -72,8 +104,8 @@ export const getPublicHolidays = createServerFn({ method: "GET" })
         .filter((item) => item?.date)
         .map((item) => ({
           date: item.date.slice(0, 10),
-          localName: item.localName ?? item.name ?? "",
-          name: item.name ?? item.localName ?? "",
+          localName: nomFrancais(item.localName ?? "", item.name ?? ""),
+          name: nomFrancais(item.localName ?? "", item.name ?? ""),
           description: describe(item.localName ?? "", item.name ?? ""),
         }));
 

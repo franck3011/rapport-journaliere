@@ -12,6 +12,14 @@ import {
 } from "@/components/ui/dialog";
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
+
+const KIND_FR: Record<string, string> = {
+  rapport: "Rapport",
+  mail: "E-mail",
+  reunion: "Réunion",
+  relance: "Relance",
+  autre: "Autre",
+};
 const MONTHS = [
   "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
   "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
@@ -191,12 +199,7 @@ export function AgendaCalendar({ events }: { events: CalendarEvent[] }) {
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {holidayByDate.get(selected)!.description}
                   </p>
-                  {holidayByDate.get(selected)!.name &&
-                    holidayByDate.get(selected)!.name !== holidayByDate.get(selected)!.localName && (
-                      <p className="mt-1 text-[11px] italic text-muted-foreground">
-                        {holidayByDate.get(selected)!.name}
-                      </p>
-                    )}
+
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground">Aucun jour férié ce jour-là.</p>
@@ -216,7 +219,7 @@ export function AgendaCalendar({ events }: { events: CalendarEvent[] }) {
                         <span className="min-w-0">
                           <span className="block truncate">{event.title}</span>
                           {event.kind && (
-                            <span className="text-[11px] text-muted-foreground">{event.kind}</span>
+                            <span className="text-[11px] text-muted-foreground">{KIND_FR[event.kind] ?? event.kind}</span>
                           )}
                         </span>
                       </li>
