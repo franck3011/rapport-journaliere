@@ -3,7 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, ChevronRight, PartyPopper } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getPublicHolidays } from "@/lib/agenda/holidays.functions";
+import { getPublicHolidays, type PublicHoliday } from "@/lib/agenda/holidays.functions";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
 const MONTHS = [
@@ -13,6 +19,11 @@ const MONTHS = [
 
 const iso = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+function formatLongDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${day} ${MONTHS[(month ?? 1) - 1].toLowerCase()} ${year}`;
+}
 
 export type CalendarEvent = {
   id: string;
@@ -30,6 +41,7 @@ export type CalendarEvent = {
 export function AgendaCalendar({ events }: { events: CalendarEvent[] }) {
   const today = new Date();
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
+  const [selected, setSelected] = useState<string | null>(null);
 
   const holidaysFn = useServerFn(getPublicHolidays);
   const { data: holidays = [], isLoading } = useQuery({
@@ -39,8 +51,8 @@ export function AgendaCalendar({ events }: { events: CalendarEvent[] }) {
   });
 
   const holidayByDate = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const h of holidays) map.set(h.date, h.localName || h.name);
+    const map = new Map<string, PublicHoliday>();
+    for (const h of holidays) map.set(h.date, h);
     return map;
   }, [holidays]);
 
@@ -114,14 +126,17 @@ export function AgendaCalendar({ events }: { events: CalendarEvent[] }) {
           const isToday = key === iso(today);
 
           return (
-            <div
+            <button
               key={key}
+              type="button"
+              onClick={() => setSelected(key)}
               className={[
                 "min-h-[46px] rounded-md border p-1 text-left text-[11px]",
                 holiday ? "border-amber-300/60 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-500/10" : "",
                 isToday ? "ring-2 ring-primary/50" : "",
+                "w-full transition-colors hover:border-primary/50",
               ].join(" ")}
-              title={holiday ? `Férié : ${holiday}` : undefined}
+              title={holiday ? `Férié : ${holiday.localName || holiday.name}` : undefined}
             >
               <div className="flex items-center justify-between">
                 <span className={isToday ? "font-bold text-primary" : "text-muted-foreground"}>
@@ -144,7 +159,7 @@ export function AgendaCalendar({ events }: { events: CalendarEvent[] }) {
                   )}
                 </div>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -157,6 +172,62 @@ export function AgendaCalendar({ events }: { events: CalendarEvent[] }) {
           <PartyPopper className="h-3 w-3 text-amber-600" /> jour férié
         </span>
         {isLoading && <span>Chargement des jours fériés…</span>}
+      {selected && (
+        <Dialog open onOpenChange={(open) => { if (!open) setSelected(null); }}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {formatLongDate(selected)}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-3 text-sm">
+              {holidayByDate.get(selected) ? (
+                <div className="rounded-md border border-amber-300/60 bg-amber-50 p-3 dark:border-amber-500/40 dark:bg-amber-500/10">
+                  <div className="flex items-center gap-2 font-medium">
+                    <PartyPopper className="h-4 w-4 text-amber-600" />
+                    {holidayByDate.get(selected)!.localName || holidayByDate.get(selected)!.name}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    {holidayByDate.get(selected)!.description}
+                  </p>
+                  {holidayByDate.get(selected)!.name &&
+                    holidayByDate.get(selected)!.name !== holidayByDate.get(selected)!.localName && (
+                      <p className="mt-1 text-[11px] italic text-muted-foreground">
+                        {holidayByDate.get(selected)!.name}
+                      </p>
+                    )}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">Aucun jour férié ce jour-là.</p>
+              )}
+
+              <div>
+                <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Événements
+                </p>
+                {(eventsByDate.get(selected) ?? []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground">Aucun événement prévu.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {(eventsByDate.get(selected) ?? []).map((event) => (
+                      <li key={event.id} className="flex items-start gap-2 rounded border p-2">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                        <span className="min-w-0">
+                          <span className="block truncate">{event.title}</span>
+                          {event.kind && (
+                            <span className="text-[11px] text-muted-foreground">{event.kind}</span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
       </div>
     </div>
   );

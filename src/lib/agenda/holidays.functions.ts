@@ -5,8 +5,36 @@ export type PublicHoliday = {
   date: string; // yyyy-MM-dd
   localName: string;
   name: string;
+  description: string;
 };
 
+
+/**
+ * Explication affichée au clic sur un jour férié.
+ * L'API ne fournit qu'un intitulé : la description est écrite ici, en français.
+ */
+const DESCRIPTIONS: Array<{ match: RegExp; text: string }> = [
+  { match: /jour de l.?an|nouvel an/i, text: "Premier jour de l'année civile. Jour férié, chômé et payé sur toute l'étendue du territoire." },
+  { match: /lundi de p[aâ]ques/i, text: "Lendemain du dimanche de Pâques, fête chrétienne de la résurrection. Jour férié et chômé." },
+  { match: /f[eê]te du travail/i, text: "Journée internationale des travailleurs. Jour férié et chômé, souvent marqué par des défilés syndicaux." },
+  { match: /ascension/i, text: "Quarantième jour après Pâques, fête chrétienne. Jour férié et chômé." },
+  { match: /pentec[oô]te/i, text: "Lendemain de la Pentecôte, cinquante jours après Pâques. Jour férié et chômé." },
+  { match: /f[eê]te nationale|ind[eé]pendance/i, text: "Commémoration de l'accession de la Côte d'Ivoire à l'indépendance, le 7 août 1960. Jour férié et chômé." },
+  { match: /assomption/i, text: "Fête catholique de l'Assomption de la Vierge Marie. Jour férié et chômé." },
+  { match: /toussaint/i, text: "Fête de tous les saints, le 1er novembre. Jour férié et chômé." },
+  { match: /paix/i, text: "Journée nationale de la Paix, instituée pour célébrer la réconciliation nationale. Jour férié et chômé." },
+  { match: /no[eë]l/i, text: "Fête chrétienne de la Nativité, le 25 décembre. Jour férié et chômé." },
+  { match: /ramadan|fitr/i, text: "Aïd el-Fitr : fête musulmane marquant la fin du mois de jeûne du Ramadan. Jour férié et chômé." },
+  { match: /tabaski|adha|mouton/i, text: "Aïd el-Kébir (Tabaski) : fête musulmane du sacrifice, en mémoire du sacrifice d'Abraham. Jour férié et chômé." },
+  { match: /destin|qadr/i, text: "Nuit du Destin (Laylat al-Qadr), nuit la plus sacrée du Ramadan. Le lendemain est férié et chômé." },
+  { match: /proph[eè]te|mawlid|maouloud/i, text: "Anniversaire de la naissance du Prophète Mahomet (Maouloud). Jour férié et chômé." },
+];
+
+function describe(localName: string, name: string): string {
+  const haystack = `${localName} ${name}`;
+  const found = DESCRIPTIONS.find((entry) => entry.match.test(haystack));
+  return found ? found.text : "Jour férié officiel en Côte d'Ivoire. Jour chômé et payé.";
+}
 type CacheEntry = { at: number; data: PublicHoliday[] };
 
 // Cache mémoire : les jours fériés ne changent pas d'une requête à l'autre.
@@ -46,6 +74,7 @@ export const getPublicHolidays = createServerFn({ method: "GET" })
           date: item.date.slice(0, 10),
           localName: item.localName ?? item.name ?? "",
           name: item.name ?? item.localName ?? "",
+          description: describe(item.localName ?? "", item.name ?? ""),
         }));
 
       cache.set(year, { at: Date.now(), data: list });
