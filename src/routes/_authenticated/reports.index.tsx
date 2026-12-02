@@ -285,7 +285,8 @@ function ReportsListPage() {
           <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight sm:text-3xl">
             Rapports journaliers
           </h1>
-          <Button asChild size="sm" className="shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
+            <Button asChild size="sm" className="shrink-0">
             <Link to="/reports/new" search={{}} aria-label="Nouveau rapport">
               <Plus className="h-4 w-4" />
             </Link>
@@ -315,6 +316,7 @@ function ReportsListPage() {
                 <FileDown className="h-4 w-4" />
               </Button>
         </div>
+          </div>
         <div className="min-w-0">
           <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
             Consultez tous les rapports de l'équipe, triés par date.

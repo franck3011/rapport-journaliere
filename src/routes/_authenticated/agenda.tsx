@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CalendarDays, Download, Loader2, Plus, Trash2, RefreshCw } from "lucide-react";
+import { AgendaCalendar } from "@/components/agenda/AgendaCalendar";
 import {
   createAgendaEvent,
   deleteAgendaEvent,
@@ -148,6 +149,25 @@ function AgendaPage() {
           ))}
         </div>
       </header>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Calendrier</CardTitle>
+          <CardDescription>
+            Les jours fériés sont récupérés automatiquement sur Internet.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AgendaCalendar
+            events={(items as any[]).map((item) => ({
+              id: item.id,
+              title: item.title,
+              event_date: item.event_date,
+              kind: item.kind,
+            }))}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="pb-3">
