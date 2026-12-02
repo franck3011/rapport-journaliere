@@ -29,6 +29,7 @@ import { OfflineFlush } from "@/components/OfflineFlush";
 import { ServiceWorkerSetup } from "@/components/ServiceWorkerSetup";
 import { BrandingLoader } from "@/components/BrandingLoader";
 import { SubscriptionBanner } from "@/components/SubscriptionBanner";
+import { NotificationWatcher } from "@/components/NotificationWatcher";
 import { CompanyGuard } from "@/components/CompanyGuard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { CommandPalette } from "@/components/CommandPalette";
 import { NotificationsBell } from "@/components/NotificationsBell";
-import { CompanyChatWidget } from "@/components/chat/CompanyChatWidget";
 import logoDailyBrief from "@/assets/logo-dailybrief.png";
 import { getMyProfile } from "@/lib/reports.functions";
 import { getMyModules } from "@/lib/modules.functions";
@@ -141,6 +141,7 @@ function AuthenticatedLayout() {
         <TopBar email={user.email ?? ""} onSignOut={handleSignOut} />
         <main className="min-w-0 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
           <SubscriptionBanner />
+        <NotificationWatcher />
           <Outlet />
         </main>
         <ErrorLogger />
@@ -150,7 +151,6 @@ function AuthenticatedLayout() {
         <BrandingLoader />
         <CompanyGuard />
         <CommandPalette />
-        <CompanyChatWidget />
       </div>
     );
   }
@@ -235,7 +235,6 @@ function AuthenticatedLayout() {
         <BrandingLoader />
         <CompanyGuard />
         <CommandPalette />
-        <CompanyChatWidget />
       </div>
 
     </div>
