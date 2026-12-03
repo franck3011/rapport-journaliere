@@ -129,17 +129,24 @@ function notify(title: string, body: string) {
   if (typeof window === "undefined" || !("Notification" in window)) return;
   if (Notification.permission !== "granted") return;
 
-  try {
-    const notification = new Notification(title, {
-      body,
-      icon: "/favicon-dailybrief.png",
-      tag: title,
-    });
-    notification.onclick = () => {
-      window.focus();
-      notification.close();
-    };
-  } catch {
-    // certains navigateurs refusent la construction hors service worker
-  }
+  // Le service worker est indispensable sur mobile : `new Notification()` y est
+  // ignoré (Android) ou interdit (iOS). On passe donc par lui dès qu'il existe.
+  const options = { body, icon: "/favicon-dailybrief.png", badge: "/favicon.png", tag: title };
+
+  void (async () => {
+    try {
+      const registration = await navigator.serviceWorker?.getRegistration();
+      if (registration) {
+        await registration.showNotification(title, options);
+        return;
+      }
+    } catch {
+      // on tentera la voie classique
+    }
+    try {
+      new Notification(title, options);
+    } catch {
+      // navigateur sans notification système : le toast suffit
+    }
+  })();
 }
