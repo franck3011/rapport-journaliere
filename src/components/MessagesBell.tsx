@@ -18,7 +18,7 @@ import { useUnreadMessages } from "@/hooks/useUnreadMessages";
  */
 export function MessagesBell({ collapsed = false }: { collapsed?: boolean }) {
   const [open, setOpen] = useState(false);
-  const { count, messages, markRead } = useUnreadMessages();
+  const { count, conversations, messages, markRead } = useUnreadMessages();
 
   return (
     <Popover
@@ -28,6 +28,7 @@ export function MessagesBell({ collapsed = false }: { collapsed?: boolean }) {
         if (next) markRead();
       }}
     >
+      <span className="inline-flex items-center gap-1.5">
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -37,16 +38,27 @@ export function MessagesBell({ collapsed = false }: { collapsed?: boolean }) {
         >
           <Mail className="h-4 w-4" />
           {count > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-              {count > 9 ? "9+" : count}
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              {count > 99 ? "99+" : count}
             </span>
           )}
         </Button>
       </PopoverTrigger>
+      {conversations > 0 && (
+        <span
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-primary/40 px-1.5 text-[10px] font-semibold text-primary"
+          title={`${conversations} conversation(s) avec des messages non lus`}
+        >
+          {conversations}
+        </span>
+      )}
+      </span>
 
       <PopoverContent align="start" className={cn("w-80 p-0", collapsed && "w-72")}>
         <div className="flex items-center justify-between border-b px-3 py-2">
-          <span className="text-sm font-medium">Messages</span>
+          <span className="text-sm font-medium">
+            {count} message{count > 1 ? "s" : ""} · {conversations} conversation{conversations > 1 ? "s" : ""}
+          </span>
           <Button asChild size="sm" variant="ghost" onClick={() => setOpen(false)}>
             <Link to="/messages">Ouvrir</Link>
           </Button>

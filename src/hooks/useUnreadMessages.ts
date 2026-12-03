@@ -97,6 +97,17 @@ export function useUnreadMessages() {
     });
   }, [messages, me, lastRead]);
 
+  // Nombre de conversations concernées : le salon général compte pour une seule,
+  // puis un décompte par personne en privé.
+  const conversations = useMemo(() => {
+    const keys = new Set<string>();
+    for (const message of unread) {
+      keys.add(message.recipient_id ? message.sender_id : "general");
+    }
+    return keys.size;
+  }, [unread]);
+
+
   const markRead = useCallback(() => {
     if (!me) return;
     const now = new Date().toISOString();
@@ -110,5 +121,5 @@ export function useUnreadMessages() {
     window.dispatchEvent(new CustomEvent(READ_EVENT, { detail: now }));
   }, [me]);
 
-  return { count: unread.length, messages: unread, markRead, me };
+  return { count: unread.length, conversations, messages: unread, markRead, me };
 }
