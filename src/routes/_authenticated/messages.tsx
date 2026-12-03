@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MessagesBell } from "@/components/MessagesBell";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 
 export const Route = createFileRoute("/_authenticated/messages")({
   head: () => ({
@@ -60,6 +61,12 @@ function MessagesPage() {
   const [text, setText] = useState("");
   const [unread, setUnread] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
+  const { markRead } = useUnreadMessages();
+
+  // Ouvrir la discussion vaut lecture : le badge retombe à zéro.
+  useEffect(() => {
+    markRead();
+  }, [markRead, peer]);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setMe(data.user?.id ?? null));
