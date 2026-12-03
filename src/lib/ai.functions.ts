@@ -379,6 +379,16 @@ const EDIT_RULES =
   "7) Garde le fil de la conversation : comprends les références implicites (« comme tout à l'heure », « ce point-là ») grâce à l'historique. " +
   "Dans reply, dis brièvement ce que tu as compris et ce que tu as changé.";
 
+const TABLE_VS_CHART =
+  "DISTINCTION TABLEAU / GRAPHIQUE -- règle absolue, sans exception :\n" +
+  "- Le mot « tableau », « tableau récapitulatif », « sous forme de tableau », « colonnes » désigne un TABLEAU DE DONNÉES :\n" +
+  "  il s'écrit en MARKDOWN dans le champ description d'une section, avec add_section, append_to_section ou update_section.\n" +
+  "  Format obligatoire : une ligne d'en-têtes, une ligne de séparateurs, puis les lignes de données.\n" +
+  '  "| Désignation | Quantité | État |\\n|---|---|---|\\n| Imprimante | 3 | Bon |"\n' +
+  "  JAMAIS add_chart pour un tableau, même si les données sont numériques.\n" +
+  "- Le mot « graphique », « diagramme », « courbe », « camembert », « histogramme », « évolution », « répartition », « comparaison visuelle » désigne un GRAPHIQUE : add_chart.\n" +
+  "- En cas d'hésitation, produis un TABLEAU : c'est la forme attendue par défaut dans un rapport.\n";
+
 const PATCH_TOOLS =
   "OUTILS DE RETOUCHE (tu ne réécris jamais le rapport, tu émets des opérations atomiques appliquées par le système) :\n" +
   '- {"op":"set_title","value"} | {"op":"set_intro","value"} | {"op":"append_intro","value"} | {"op":"set_conclusion","value"} | {"op":"append_conclusion","value"}\n' +
@@ -417,7 +427,7 @@ export const aiChat = createServerFn({ method: "POST" })
     const system =
       "Tu es l'agent de rédaction de rapports professionnels de DailyBrief, en français. " +
       "Tu travailles comme un agent de développement : tu comprends l'intention, tu poses une question si nécessaire, puis tu fais des retouches chirurgicales.\n" +
-      EDIT_RULES + "\n" + PATCH_TOOLS + "\n" + AGENT_LOOP + "\n" +
+      EDIT_RULES + "\n" + TABLE_VS_CHART + "\n" + PATCH_TOOLS + "\n" + AGENT_LOOP + "\n" +
       "Réponds STRICTEMENT en JSON : " +
       '{"intent": string, "reply": string, "operations": [ ... ], "clarification": null | {"question": string, "options": [string]}, "missingInfo": [string]}' +
       styleClause(data.style);
