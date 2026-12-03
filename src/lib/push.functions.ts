@@ -87,7 +87,7 @@ export const pushNewMessage = createServerFn({ method: "POST" })
         .filter((id: string) => id !== message.sender_id);
     }
 
-    const { sendPushToUsers } = await import("@/lib/push.server");
+    const { sendPushToUsers } = await import("./push.server");
     await sendPushToUsers(destinataires, {
       title: message.recipient_id ? `${auteur} vous a écrit` : `${auteur} — salon général`,
       body: message.body.slice(0, 140),
@@ -115,7 +115,7 @@ export const pushActionAssigned = createServerFn({ method: "POST" })
       ? ` — pour le ${new Date(action.due_date).toLocaleDateString("fr-FR")}`
       : "";
 
-    const { sendPushToUsers } = await import("@/lib/push.server");
+    const { sendPushToUsers } = await import("./push.server");
     await sendPushToUsers([action.owner_id], {
       title: "Une action vous a été assignée",
       body: `${action.title}${echeance}`,
