@@ -68,7 +68,7 @@ export function useUnreadMessages() {
   useEffect(() => {
     if (!me) return;
     const channel = supabase
-      .channel("chat-unread-watch")
+      .channel(`chat-unread-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "company_chat_messages" },
@@ -78,7 +78,11 @@ export function useUnreadMessages() {
       )
       .subscribe();
     return () => {
-      void supabase.removeChannel(channel);
+      try {
+        void supabase.removeChannel(channel);
+      } catch {
+        // canal déjà fermé : rien à faire
+      }
     };
   }, [me, qc]);
 

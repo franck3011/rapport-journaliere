@@ -104,7 +104,7 @@ function MessagesPage() {
   useEffect(() => {
     if (!companyId || !me) return;
     const channel = supabase
-      .channel(`messages-page-${companyId}`)
+      .channel(`messages-page-${companyId}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "company_chat_messages", filter: `company_id=eq.${companyId}` },
