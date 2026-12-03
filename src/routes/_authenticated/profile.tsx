@@ -1,3 +1,4 @@
+import { PushSettingsCard } from "@/components/PushSettingsCard";
 import { createFileRoute, useRouter, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -103,6 +104,8 @@ function ProfilePage() {
         <h1 className="text-xl sm:text-3xl font-semibold tracking-tight">Profil</h1>
         <p className="text-muted-foreground mt-1">Gérez vos informations personnelles.</p>
       </div>
+      <PushSettingsCard />
+
       <Card>
         <CardHeader>
           <CardTitle>Informations</CardTitle>
