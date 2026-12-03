@@ -102,7 +102,26 @@ self.addEventListener("notificationclick", (event) => {
       for (const client of clients) {
         if ("focus" in client) return client.focus();
       }
-      return self.clients.openWindow("/messages");
+      return self.clients.openWindow((event.notification.data && event.notification.data.url) || "/messages");
+    }),
+  );
+});
+// Notification poussee par le serveur : s'affiche meme application fermee.
+self.addEventListener("push", (event) => {
+  let payload = { title: "DailyBrief", body: "Nouvelle notification", url: "/messages" };
+  try {
+    if (event.data) payload = Object.assign(payload, event.data.json());
+  } catch {
+    if (event.data) payload.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "/favicon-dailybrief.png",
+      badge: "/favicon.png",
+      tag: payload.title,
+      data: { url: payload.url || "/messages" },
     }),
   );
 });

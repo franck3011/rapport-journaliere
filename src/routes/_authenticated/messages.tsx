@@ -8,7 +8,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MessagesBell } from "@/components/MessagesBell";
+import { PushSettingsCard } from "@/components/PushSettingsCard";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
+import { useServerFn } from "@tanstack/react-start";
+import { pushNewMessage } from "@/lib/push.functions";
 
 export const Route = createFileRoute("/_authenticated/messages")({
   head: () => ({
@@ -62,6 +65,7 @@ function MessagesPage() {
   const [unread, setUnread] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
   const { markRead } = useUnreadMessages();
+  const pushFn = useServerFn(pushNewMessage);
 
   // Ouvrir la discussion vaut lecture : le badge retombe à zéro.
   useEffect(() => {
@@ -165,6 +169,9 @@ function MessagesPage() {
     qc.setQueryData<Msg[]>(["company-chat-messages", companyId], (old = []) =>
       old.some((m) => m.id === data.id) ? old : [...old, data as Msg],
     );
+
+    // Prévient les destinataires par notification push (app fermée incluse).
+    void pushFn({ data: { messageId: data.id } }).catch(() => undefined);
   }
 
   if (!me) return <div className="p-8 text-sm text-muted-foreground">Chargement…</div>;
@@ -200,6 +207,8 @@ function MessagesPage() {
         <span className="text-xs text-muted-foreground">{companyName}</span>
         <MessagesBell />
       </header>
+
+      <PushSettingsCard />
 
       <div className="grid gap-4 md:grid-cols-[280px_1fr]">
         {/* Conversations */}
