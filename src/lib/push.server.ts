@@ -1,10 +1,27 @@
-import webpush from "web-push";
 import { createClient } from "@supabase/supabase-js";
+import { createRequire } from "node:module";
+
+/**
+ * `web-push` est chargé à l'exécution, pas à la compilation : le bundler ne le
+ * résout pas, donc son absence éventuelle ne casse plus le build.
+ */
+function loadWebPush(): any | null {
+  try {
+    const require = createRequire(import.meta.url);
+    return require("web-push");
+  } catch (error: any) {
+    console.warn("[push] module web-push indisponible :", error?.message);
+    return null;
+  }
+}
+
+const webpush = loadWebPush();
 
 let configured = false;
 
 function configure() {
   if (configured) return true;
+  if (!webpush) return false;
   const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT ?? "mailto:contact@dailybrief.app";
