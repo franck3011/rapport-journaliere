@@ -37,7 +37,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import { CommandPalette } from "@/components/CommandPalette";
 import { NotificationsBell } from "@/components/NotificationsBell";
-import { MessagesBell } from "@/components/MessagesBell";
 import logoDailyBrief from "@/assets/logo-dailybrief.png";
 import { getMyProfile } from "@/lib/reports.functions";
 import { getMyModules } from "@/lib/modules.functions";
@@ -283,7 +282,6 @@ function TopBar({
           <Search className="h-4 w-4" />
         </Button>
         <NotificationsBell collapsed />
-              <MessagesBell collapsed />
         <Link
           to="/profile"
           className="rounded-md p-1 hover:bg-accent"
@@ -530,7 +528,6 @@ function SidebarInner({
           )}
         </Link>
         {!adminOnly && <NotificationsBell collapsed={collapsed} />}
-          {!adminOnly && <MessagesBell collapsed={collapsed} />}
         {!adminOnly && (
           <Link
             to="/profile"

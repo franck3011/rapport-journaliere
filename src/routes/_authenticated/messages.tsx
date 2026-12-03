@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { MessagesBell } from "@/components/MessagesBell";
 
 export const Route = createFileRoute("/_authenticated/messages")({
   head: () => ({
@@ -190,6 +191,7 @@ function MessagesPage() {
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Discussion</h1>
         <span className="text-xs text-muted-foreground">{companyName}</span>
+        <MessagesBell />
       </header>
 
       <div className="grid gap-4 md:grid-cols-[280px_1fr]">
