@@ -22,6 +22,7 @@ import {
   LayoutGrid,
   Search,
   ListChecks,
+  Compass,
 } from "lucide-react";
 import { ErrorLogger } from "@/components/ErrorLogger";
 import { AgentOrb } from "@/components/AgentOrb";
@@ -284,6 +285,11 @@ function TopBar({
           <Search className="h-4 w-4" />
         </Button>
         <span data-tour="notifications" className="inline-flex"><NotificationsBell collapsed /></span>
+        <Button asChild size="icon" variant="ghost" className="h-9 w-9" aria-label="Guide">
+          <Link to="/guide" title="Guide">
+            <Compass className="h-4 w-4" />
+          </Link>
+        </Button>
         <Link
           to="/profile"
           data-tour="profile"

@@ -155,6 +155,8 @@ export const TOURS: TourDefinition[] = [
   },
 ];
 
+export const TOUR_START_EVENT = "dailybrief:start-tour";
+
 const doneKey = (userId: string, tourId: string) => `dailybrief:tour:${userId}:${tourId}`;
 
 export function isTourDone(userId: string, tourId: string): boolean {
@@ -185,4 +187,9 @@ export function tourForPath(pathname: string): TourDefinition | undefined {
   // le plus spécifique d'abord (« /reports/new » avant « /reports »)
   const sorted = [...TOURS].sort((a, b) => b.path.length - a.path.length);
   return sorted.find((tour) => pathname === tour.path || pathname.startsWith(`${tour.path}/`));
+}
+
+/** Demande le démarrage immédiat d'un guide (utilisé par le module Guide). */
+export function startTour(tourId: string): void {
+  window.dispatchEvent(new CustomEvent(TOUR_START_EVENT, { detail: tourId }));
 }

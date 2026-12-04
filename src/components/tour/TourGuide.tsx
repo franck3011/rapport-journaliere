@@ -8,6 +8,8 @@ import {
   isTourDone,
   markTourDone,
   tourForPath,
+  TOURS,
+  TOUR_START_EVENT,
   type TourStep,
 } from "./tour-steps";
 
@@ -35,6 +37,19 @@ export function TourGuide() {
 
   const tour = useMemo(() => tourForPath(location.pathname), [location.pathname]);
 
+  // Démarrage à la demande depuis le module Guide.
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const forced = (event as CustomEvent<string>).detail;
+      if (forced) {
+        setTourId(forced);
+        setStepIndex(0);
+      }
+    };
+    window.addEventListener(TOUR_START_EVENT, handler);
+    return () => window.removeEventListener(TOUR_START_EVENT, handler);
+  }, []);
+
   // Démarre le guide de la page si ce n'est pas déjà fait.
   useEffect(() => {
     if (!userId || !tour) return;
@@ -48,9 +63,8 @@ export function TourGuide() {
 
   const steps: TourStep[] = useMemo(() => {
     if (!tourId) return [];
-    const definition = tour?.id === tourId ? tour : undefined;
-    if (!definition) return [];
-    return definition.steps;
+    const definition = TOURS.find((item) => item.id === tourId);
+    return definition?.steps ?? [];
   }, [tour, tourId]);
 
   const measured = useCallback((step: TourStep | undefined): Rect | null => {
