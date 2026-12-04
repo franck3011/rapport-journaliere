@@ -1,4 +1,8 @@
 import { PushSettingsCard } from "@/components/PushSettingsCard";
+import { Button } from "@/components/ui/button";
+import { resetTours } from "@/components/tour/tour-steps";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { createFileRoute, useRouter, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -6,15 +10,12 @@ import { getMyProfile, updateMyProfile } from "@/lib/reports.functions";
 import { getMyCompanyPlan } from "@/lib/company.functions";
 import { CompanyLogoCard } from "@/components/CompanyLogoCard";
 import { listMyVerificationRequests } from "@/lib/reserved-names.functions";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { RequestVerificationDialog } from "@/components/RequestVerificationDialog";
-import { toast } from "sonner";
 import { Loader2, LogOut, ShieldCheck, Package } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -105,6 +106,26 @@ function ProfilePage() {
         <p className="text-muted-foreground mt-1">Gérez vos informations personnelles.</p>
       </div>
       <PushSettingsCard />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">Guide de prise en main</p>
+          <p className="text-xs text-muted-foreground">
+            Revoyez les flèches de découverte de l'application.
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={async () => {
+            const { data } = await supabase.auth.getUser();
+            if (data.user) resetTours(data.user.id);
+            toast.success("Guide réactivé : il reviendra sur chaque page.");
+          }}
+        >
+          Revoir le guide
+        </Button>
+      </div>
 
       <Card>
         <CardHeader>

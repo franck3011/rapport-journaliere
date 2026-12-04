@@ -286,7 +286,7 @@ function ReportsListPage() {
             Rapports journaliers
           </h1>
           <div className="flex shrink-0 items-center gap-2">
-            <Button asChild size="sm" className="shrink-0">
+            <Button asChild size="sm" data-tour="reports-new" className="shrink-0">
             <Link to="/reports/new" search={{}} aria-label="Nouveau rapport">
               <Plus className="h-4 w-4" />
             </Link>
@@ -347,8 +347,8 @@ function ReportsListPage() {
               Télécharger ({selected.size})
             </Button>
           )}
-          <MonthlyReportButton monthKey={currentMonthKey} variant="outline" />
-          <CombineRangeButton />
+          <span data-tour="reports-tools" className="inline-flex items-center gap-2"><MonthlyReportButton monthKey={currentMonthKey} variant="outline" />
+          <CombineRangeButton /></span>
         </div>
       </div>
 
@@ -546,6 +546,7 @@ function ReportsListPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            data-tour="reports-search"
             placeholder="Rechercher par titre, intro ou auteur…"
             className="pl-9"
           />

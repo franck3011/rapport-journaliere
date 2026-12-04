@@ -158,18 +158,18 @@ function AgendaPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <AgendaCalendar
+          <div data-tour="agenda-calendar"><AgendaCalendar
             events={(items as any[]).map((item) => ({
               id: item.id,
               title: item.title,
               event_date: item.event_date,
               kind: item.kind,
             }))}
-          />
+          /></div>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card data-tour="agenda-new">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Programmer</CardTitle>
           <CardDescription>

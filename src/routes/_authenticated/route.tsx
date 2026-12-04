@@ -30,6 +30,7 @@ import { ServiceWorkerSetup } from "@/components/ServiceWorkerSetup";
 import { BrandingLoader } from "@/components/BrandingLoader";
 import { SubscriptionBanner } from "@/components/SubscriptionBanner";
 import { NotificationWatcher } from "@/components/NotificationWatcher";
+import { TourGuide } from "@/components/tour/TourGuide";
 import { CompanyGuard } from "@/components/CompanyGuard";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -142,6 +143,7 @@ function AuthenticatedLayout() {
         <main className="min-w-0 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
           <SubscriptionBanner />
         <NotificationWatcher />
+        <TourGuide />
           <Outlet />
         </main>
         <ErrorLogger />
@@ -259,7 +261,7 @@ function TopBar({
 
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background px-3 py-2 sm:px-4">
-      <Link to="/apps" className="flex min-w-0 items-center gap-2 font-semibold">
+      <Link to="/apps" data-tour="brand" className="flex min-w-0 items-center gap-2 font-semibold">
         <img
           src={logoDailyBrief}
           alt="DailyBrief"
@@ -281,9 +283,10 @@ function TopBar({
         >
           <Search className="h-4 w-4" />
         </Button>
-        <NotificationsBell collapsed />
+        <span data-tour="notifications" className="inline-flex"><NotificationsBell collapsed /></span>
         <Link
           to="/profile"
+          data-tour="profile"
           className="rounded-md p-1 hover:bg-accent"
           title={displayName}
         >
@@ -437,7 +440,7 @@ function SidebarInner({
         )}
       >
         {!adminOnly && !collapsed && current && (
-          <div className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground truncate">
+          <div data-tour="nav-current" className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground truncate">
             {current.name}
           </div>
         )}

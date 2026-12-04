@@ -205,7 +205,7 @@ function MessagesPage() {
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Discussion</h1>
         <span className="text-xs text-muted-foreground">{companyName}</span>
-        <MessagesBell />
+        <span data-tour="messages-bell" className="inline-flex"><MessagesBell /></span>
       </header>
 
       <PushSettingsCard />
@@ -316,6 +316,7 @@ function MessagesPage() {
                 }
               }}
               rows={1}
+              data-tour="messages-composer"
               placeholder="Écrire un message…"
               className="max-h-24 min-h-9 flex-1 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />

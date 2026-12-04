@@ -698,7 +698,7 @@ export function ReportForm({
           variant="outline"
           size="icon"
           className="h-9 w-9 shrink-0"
-          onClick={() => setCoherenceOpen(true)}
+          data-tour="form-coherence" onClick={() => setCoherenceOpen(true)}
           title="Contrôle de cohérence"
           aria-label="Contrôle de cohérence"
         >
@@ -711,7 +711,7 @@ export function ReportForm({
           variant="default"
           size="icon"
           className="h-9 w-9 shrink-0"
-          onClick={() => setAiOpen(true)}
+          data-tour="form-ai" onClick={() => setAiOpen(true)}
           title="Assistant IA"
           aria-label="Assistant IA"
         >
@@ -1086,7 +1086,7 @@ export function ReportForm({
         <Button variant="outline" onClick={() => navigate({ to: moduleHome })}>
           Annuler
         </Button>
-        <Button onClick={handleSave} disabled={saving}>
+        <Button data-tour="form-save" onClick={handleSave} disabled={saving}>
           {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
           {form.id ? "Enregistrer les modifications" : "Créer le rapport"}
         </Button>
