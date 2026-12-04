@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MoveDown, MoveLeft, MoveRight, MoveUp, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   isTourDone,
@@ -121,6 +121,19 @@ export function TourGuide() {
   const isLast = stepIndex === steps.length - 1;
   const placement = step.placement ?? "bottom";
 
+  const arrowSize = 34;
+  const arrowStyle: React.CSSProperties = (() => {
+    switch (placement) {
+      case "right":
+        return { top: rect.top + rect.height / 2 - arrowSize / 2, left: rect.left - arrowSize - 4 };
+      case "left":
+        return { top: rect.top + rect.height / 2 - arrowSize / 2, left: rect.left + rect.width + 4 };
+      case "top":
+        return { top: rect.top + rect.height + 4, left: rect.left + rect.width / 2 - arrowSize / 2 };
+      default:
+        return { top: rect.top - arrowSize - 22, left: rect.left + rect.width / 2 - arrowSize / 2 };
+    }
+  })();
   const bubbleStyle: React.CSSProperties = (() => {
     const width = Math.min(320, window.innerWidth - 24);
     switch (placement) {
@@ -153,18 +166,59 @@ export function TourGuide() {
 
   return (
     <>
-      {/* halo : assombrit tout sauf la cible */}
+      <style>{`
+        @keyframes tourPulse {
+          0% { opacity: 0.85; transform: scale(1); }
+          70% { opacity: 0; transform: scale(1.07); }
+          100% { opacity: 0; transform: scale(1.07); }
+        }
+        .tour-pulse { animation: tourPulse 1.6s ease-out infinite; }
+        @keyframes tourBob {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-5px); }
+        }
+        .tour-pointer { animation: tourBob 1.2s ease-in-out infinite; }
+      `}</style>
+
+      {/* halo : assombrit tout sauf la cible, qui reste cliquable */}
       <div className="pointer-events-none fixed inset-0 z-[70]" aria-hidden>
         <div
-          className="absolute rounded-lg ring-2 ring-primary transition-all duration-200"
+          className="absolute rounded-xl ring-[3px] ring-primary transition-all duration-200 tour-target"
           style={{
             top: rect.top - PAD,
             left: rect.left - PAD,
             width: rect.width + PAD * 2,
             height: rect.height + PAD * 2,
-            boxShadow: "0 0 0 9999px rgba(15, 23, 42, 0.55)",
+            boxShadow: "0 0 0 9999px rgba(15, 23, 42, 0.62)",
           }}
         />
+
+        <div
+          className="tour-pulse pointer-events-none absolute rounded-xl border-2 border-primary"
+          style={{
+            top: rect.top - PAD,
+            left: rect.left - PAD,
+            width: rect.width + PAD * 2,
+            height: rect.height + PAD * 2,
+          }}
+        />
+
+        <div className="absolute z-[72] tour-pointer" style={arrowStyle}>
+          <div className="flex flex-col items-center gap-1">
+            {placement === "right" ? (
+              <MoveLeft className="h-7 w-7 text-primary drop-shadow" />
+            ) : placement === "left" ? (
+              <MoveRight className="h-7 w-7 text-primary drop-shadow" />
+            ) : placement === "top" ? (
+              <MoveDown className="h-7 w-7 text-primary drop-shadow" />
+            ) : (
+              <MoveUp className="h-7 w-7 text-primary drop-shadow" />
+            )}
+            <span className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground shadow">
+              Cliquez ici
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* bulle */}
