@@ -704,6 +704,9 @@ export function ReportForm({
         >
           <ShieldCheck className="h-4 w-4" />
         </Button>
+        <span className="hidden items-center gap-1 pr-1 text-xs text-muted-foreground lg:flex">
+          Rédiger avec l'IA
+        </span>
         <Button
           variant="default"
           size="icon"
@@ -716,6 +719,17 @@ export function ReportForm({
         </Button>
       </div>
 
+
+      {!form.id && (
+        <div className="flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          <span>
+            <strong className="font-medium text-foreground">Vous pouvez rédiger ce rapport avec l'IA.</strong>{" "}
+            Cliquez sur l'étoile en haut à droite : décrivez votre journée en quelques mots,
+            l'assistant rédige les paragraphes, les tableaux et le contrôle de cohérence.
+          </span>
+        </div>
+      )}
       <CoherenceDialog
         open={coherenceOpen}
         onOpenChange={setCoherenceOpen}
