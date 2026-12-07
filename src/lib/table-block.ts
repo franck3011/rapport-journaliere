@@ -100,10 +100,29 @@ function extractFirstJson(text: string): string | null {
   return null;
 }
 
+/**
+ * Une ligne de tableau : elle commence par un pipe et contient au moins deux
+ * cellules. La fermeture finale est facultative : les modèles oublient souvent
+ * le dernier « | », ce qui suffisait à afficher le tableau en texte brut.
+ */
+function isTableRow(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("|")) return false;
+  return trimmed.split("|").length >= 3;
+}
+
+/** Remplace les caractères exotiques qui cassent la détection. */
+function normalize(text: string): string {
+  return text
+    .replace(/\u00a0/g, " ")
+    .replace(/｜/g, "|")
+    .replace(/^\s*\|?\s*:?-{2,}.*$/gm, (line) => line.replace(/：/g, ":"));
+}
+
 /** Découpe une description en blocs texte, tableaux et graphiques. */
 export function parseDescription(text: string): DescriptionBlock[] {
   const blocks: DescriptionBlock[] = [];
-  const lines = (text ?? "").split(/\r?\n/);
+  const lines = normalize(text ?? "").split(/\r?\n/);
   let buffer: string[] = [];
 
   const flushText = () => {
@@ -134,7 +153,7 @@ export function parseDescription(text: string): DescriptionBlock[] {
       continue;
     }
 
-    const isTableLine = trimmed.startsWith("|") && trimmed.endsWith("|");
+    const isTableLine = isTableRow(trimmed);
     if (!isTableLine) {
       buffer.push(line);
       continue;
@@ -146,8 +165,7 @@ export function parseDescription(text: string): DescriptionBlock[] {
     let headers: string[] = [];
     while (
       index < lines.length &&
-      lines[index].trim().startsWith("|") &&
-      lines[index].trim().endsWith("|")
+      isTableRow(lines[index])
     ) {
       const current = lines[index].trim();
       if (isSeparator(current)) {
