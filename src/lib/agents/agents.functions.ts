@@ -49,13 +49,20 @@ export const startAgentRun = createServerFn({ method: "POST" })
     const disabled = new Set((agents ?? []).filter((a) => !a.is_enabled).map((a) => a.code));
     if (disabled.has("orchestrator")) throw new Error("L'Orchestrateur est désactivé.");
 
-    const { data: mem } = await sb.from("company_members").select("company_id").eq("user_id", context.userId).limit(1);
+
+    const { data: mem } = await sb.from("company_members").select("company_id").eq("user_id", context.userId);
+
+    // Un rapport consolidé (mensuel, combiné, synthèse) ne reprend QUE des
+    // rapports : projets, dépenses et tâches ne doivent pas y entrer, même si
+    // un ancien client les demande.
+    const sources = (data.report_type === "synthese" ? ["reports"] : data.sources) as typeof data.sources;
     const { data: run, error } = await sb
       .from("report_runs")
       .insert({
         requested_by: context.userId,
         company_id: mem?.[0]?.company_id ?? null,
         ...data,
+        sources,
         status: "planning",
         current_step: "plan",
         started_at: new Date().toISOString(),

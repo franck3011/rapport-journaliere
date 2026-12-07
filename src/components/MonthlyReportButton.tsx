@@ -63,7 +63,9 @@ export function MonthlyReportButton({
             (combined ? "Rapport consolidé sur deux mois : synthèse globale et comparaison mois par mois (progression, continuité)" : "Rapport mensuel consolidé : synthèse de tout ce qui a été fait durant le mois") + " : (rapports journaliers, projets, tâches, dépenses). Faits marquants, réalisations, difficultés, chiffres clés, perspectives.",
           period_start: range ? range.start : format(first, "yyyy-MM-dd"),
           period_end: range ? range.end : format(endOfMonth(last), "yyyy-MM-dd"),
-          sources: ["reports", "projects", "tasks", "expenses"],
+          // Un rapport consolidé ne reprend QUE des rapports : les autres modules servent
+        // à leurs propres documents, jamais à la synthèse.
+        sources: ["reports"],
         },
       });
       const order = Object.keys(LABELS);
