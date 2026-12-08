@@ -24,11 +24,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import {
-  advanceAgentRun,
-  getAgentRun,
-  startAgentRun,
-} from "@/lib/agents/agents.functions";
+import { advanceAgentRun, getAgentRun, startAgentRun } from "@/lib/agents/agents.functions";
 
 export const Route = createFileRoute("/_authenticated/global-report")({
   head: () => ({
@@ -119,6 +115,7 @@ function GlobalReportPage() {
     },
     onSuccess: (reportId) => {
       qc.invalidateQueries({ queryKey: ["reports"] });
+      qc.invalidateQueries({ queryKey: ["global-reports"] });
       toast.success("Rapport global prêt");
       navigate({ to: "/reports/$id", params: { id: reportId } });
     },
@@ -130,7 +127,7 @@ function GlobalReportPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
           <Globe2 className="h-5 w-5 text-primary" />
@@ -141,160 +138,174 @@ function GlobalReportPage() {
         </span>
       </header>
 
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Période</CardTitle>
-          <CardDescription>Les dates encadrent les données reprises.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm">
-            <span className="text-muted-foreground">Du</span>
-            <Input type="date" value={from} max={to} onChange={(event) => setFrom(event.target.value)} />
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="text-muted-foreground">Au</span>
-            <Input type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} />
-          </label>
+      <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
+        {/* ---------- GAUCHE : les rapports générés ---------- */}
+        <Card className="order-2 lg:order-1">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <FileText className="h-4 w-4 text-primary" />
+              Mes rapports globaux
+              {globals.length > 0 && (
+                <span className="text-xs font-normal text-muted-foreground">({globals.length})</span>
+              )}
+            </CardTitle>
+            <CardDescription>
+              Ces documents restent dans ce module — ils n'apparaissent pas dans les rapports
+              journaliers.
+            </CardDescription>
+          </CardHeader>
 
-          <div className="flex flex-wrap gap-2 sm:col-span-2">
-            {[
-              { label: "7 derniers jours", days: 7 },
-              { label: "30 derniers jours", days: 30 },
-              { label: "Ce mois", days: 0 },
-            ].map((preset) => (
-              <Button
-                key={preset.label}
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  if (preset.days === 0) {
-                    setFrom(iso(startOfMonth(today)));
-                    setTo(iso(today));
-                  } else {
-                    setFrom(iso(subDays(today, preset.days - 1)));
-                    setTo(iso(today));
-                  }
-                }}
+          <CardContent className="space-y-2">
+            {globals.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                Aucun rapport global pour le moment.
+                <br />
+                Choisissez une période et des modules à droite, puis générez.
+              </p>
+            )}
+
+            {globals.map((r: any) => (
+              <Link
+                key={r.id}
+                to="/reports/$id"
+                params={{ id: r.id }}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 transition-colors hover:bg-accent"
               >
-                {preset.label}
-              </Button>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{r.title}</span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {r.period_start} → {r.period_end} · {r.author_name}
+                  </span>
+                </span>
+                <Badge variant="secondary" className="shrink-0">
+                  Ouvrir
+                </Badge>
+              </Link>
             ))}
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Modules à inclure</CardTitle>
-          <CardDescription>
-            Cochez ce que le document doit couvrir. Aucun module n'est inclus par défaut au-delà des
-            rapports.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-2 sm:grid-cols-2">
-          {SOURCES.map((source) => {
-            const active = selected.includes(source.key);
-            const Icon = source.icon;
-            return (
-              <button
-                key={source.key}
-                type="button"
-                onClick={() => toggle(source.key)}
-                className={cn(
-                  "flex items-start gap-2 rounded-md border p-2 text-left transition-colors",
-                  active ? "border-primary/50 bg-primary/5" : "hover:bg-accent",
-                )}
-              >
-                <span
-                  className={cn(
-                    "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border",
-                    active ? "border-primary bg-primary text-primary-foreground" : "border-input",
+        {/* ---------- DROITE : la génération ---------- */}
+        <div className="order-1 space-y-4 lg:order-2 lg:sticky lg:top-4 lg:self-start">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">Générer un rapport</CardTitle>
+              <CardDescription>Période et modules à couvrir.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="space-y-1 text-sm">
+                  <span className="text-muted-foreground">Du</span>
+                  <Input
+                    type="date"
+                    value={from}
+                    max={to}
+                    onChange={(event) => setFrom(event.target.value)}
+                  />
+                </label>
+                <label className="space-y-1 text-sm">
+                  <span className="text-muted-foreground">Au</span>
+                  <Input
+                    type="date"
+                    value={to}
+                    min={from}
+                    onChange={(event) => setTo(event.target.value)}
+                  />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "7 jours", days: 7 },
+                  { label: "30 jours", days: 30 },
+                  { label: "Ce mois", days: 0 },
+                ].map((preset) => (
+                  <Button
+                    key={preset.label}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      if (preset.days === 0) {
+                        setFrom(iso(startOfMonth(today)));
+                        setTo(iso(today));
+                      } else {
+                        setFrom(iso(subDays(today, preset.days - 1)));
+                        setTo(iso(today));
+                      }
+                    }}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
+              </div>
+
+              <div className="space-y-2 border-t pt-3">
+                <p className="text-sm font-medium">Modules à inclure</p>
+                <div className="grid gap-2">
+                  {SOURCES.map((source) => {
+                    const active = selected.includes(source.key);
+                    const Icon = source.icon;
+                    return (
+                      <button
+                        key={source.key}
+                        type="button"
+                        onClick={() => toggle(source.key)}
+                        className={cn(
+                          "flex items-start gap-2 rounded-md border p-2 text-left transition-colors",
+                          active ? "border-primary/50 bg-primary/5" : "hover:bg-accent",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border",
+                            active ? "border-primary bg-primary text-primary-foreground" : "border-input",
+                          )}
+                        >
+                          {active && <CheckCircle2 className="h-3 w-3" />}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1.5 text-sm font-medium">
+                            <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+                            {source.label}
+                          </span>
+                          <span className="block truncate text-[11px] text-muted-foreground">
+                            {source.hint}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <label className="block space-y-1 border-t pt-3 text-sm">
+                <span className="text-muted-foreground">Consignes (facultatif)</span>
+                <Textarea
+                  rows={2}
+                  value={instructions}
+                  onChange={(event) => setInstructions(event.target.value)}
+                  placeholder="Ex. insister sur les écarts de budget."
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-muted-foreground">
+                  {selected.length} module{selected.length > 1 ? "s" : ""}
+                  {busy && step ? ` · ${step}` : ""}
+                </span>
+                <Button onClick={() => run.mutate()} disabled={busy || selected.length === 0}>
+                  {busy ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Globe2 className="mr-2 h-4 w-4" />
                   )}
-                >
-                  {active && <CheckCircle2 className="h-3 w-3" />}
-                </span>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-sm font-medium">
-                    <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                    {source.label}
-                  </span>
-                  <span className="block truncate text-[11px] text-muted-foreground">
-                    {source.hint}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Consignes (facultatif)</CardTitle>
-          <CardDescription>
-            Précisez l'angle attendu : comparer deux mois, insister sur les retards, etc.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            rows={3}
-            value={instructions}
-            onChange={(event) => setInstructions(event.target.value)}
-            placeholder="Ex. Mettre en avant les écarts de budget et les retards de livraison."
-          />
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {selected.length} module{selected.length > 1 ? "s" : ""} sélectionné
-          {selected.length > 1 ? "s" : ""}
-          {busy && step ? ` · ${step}` : ""}
-        </p>
-        <Button onClick={() => run.mutate()} disabled={busy || selected.length === 0}>
-          {busy ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Globe2 className="mr-2 h-4 w-4" />
-          )}
-          Générer le rapport global
-        </Button>
+                  Générer
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Rapports globaux existants</CardTitle>
-          <CardDescription>
-            Ces documents restent dans ce module — ils n apparaissent pas dans la liste des
-            rapports journaliers.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {globals.length === 0 && (
-            <p className="py-4 text-center text-sm text-muted-foreground">
-              Aucun rapport global pour le moment.
-            </p>
-          )}
-          {globals.map((r: any) => (
-            <Link
-              key={r.id}
-              to="/reports/$id"
-              params={{ id: r.id }}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 hover:bg-accent"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{r.title}</span>
-                <span className="block text-[11px] text-muted-foreground">
-                  {r.period_start} → {r.period_end} · {r.author_name}
-                </span>
-              </span>
-              <Badge variant="secondary" className="shrink-0">
-                Ouvrir
-              </Badge>
-            </Link>
-          ))}
-        </CardContent>
-      </Card>
     </div>
   );
 }
