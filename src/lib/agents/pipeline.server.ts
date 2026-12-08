@@ -360,6 +360,7 @@ export async function executeStep(
           report_date: run.period_end,
           period_start: run.period_start,
           period_end: run.period_end,
+        doc_type: run.report_type === "global" ? "global" : "report",
           status: "draft",
           title: w.title,
           intro,

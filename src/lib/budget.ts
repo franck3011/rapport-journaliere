@@ -1,6 +1,13 @@
 // Calculs et formatage pour les documents financiers (budget, devis, proforma…)
 
-export type DocType = "report" | "plan" | "budget" | "quote" | "proforma" | "invoice";
+export type DocType =
+  | "report"
+  | "plan"
+  | "budget"
+  | "quote"
+  | "proforma"
+  | "invoice"
+  | "global";
 
 export const DOC_TYPE_LABEL: Record<DocType, string> = {
   report: "Rapport",
@@ -9,6 +16,7 @@ export const DOC_TYPE_LABEL: Record<DocType, string> = {
   quote: "Devis",
   proforma: "Facture proforma",
   invoice: "Facture",
+  global: "Rapport global",
 };
 
 export const DOC_TYPE_PREFIX: Record<DocType, string> = {
@@ -18,6 +26,7 @@ export const DOC_TYPE_PREFIX: Record<DocType, string> = {
   quote: "DEV",
   proforma: "PRO",
   invoice: "FAC",
+  global: "GLB",
 };
 
 export type BudgetLine = {

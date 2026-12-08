@@ -24,6 +24,7 @@ import {
   ChevronUp,
   Loader2,
   FileDown,
+  Globe2,
 
   
 } from "lucide-react";
@@ -143,8 +144,15 @@ function ReportsListPage() {
     });
   }, [query.data, search, scope, user.id, monthFrom, monthTo]);
 
+  // Les rapports générés portent une période. Les rapports globaux ont leur
+  // propre section : ils ne doivent pas se mêler aux combinés de rapports.
   const summaries = useMemo(
-    () => filtered.filter((r) => r.period_start && r.period_end),
+    () => filtered.filter((r) => r.period_start && r.period_end && r.doc_type !== "global"),
+    [filtered],
+  );
+
+  const globalReports = useMemo(
+    () => filtered.filter((r) => r.doc_type === "global"),
     [filtered],
   );
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -467,6 +475,39 @@ function ReportsListPage() {
             Réduire à un mois
           </Button>
         </div>
+      )}
+
+      {globalReports.length > 0 && (
+        <section className="mb-8">
+          <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-border pb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            <Globe2 className="h-4 w-4 text-primary" />
+            Rapports globaux
+            <span className="text-xs font-normal normal-case tracking-normal">
+              ({globalReports.length})
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {globalReports.map((r) => (
+              <Card key={r.id} className="flex flex-col border-indigo-300/50">
+                <CardContent className="flex flex-1 flex-col gap-2 p-4">
+                  <Badge variant="secondary" className="w-fit">
+                    Du {formatLongDate(r.period_start ?? r.report_date)} au {formatLongDate(r.period_end ?? r.report_date)}
+                  </Badge>
+                  <Link
+                    to="/reports/$id"
+                    params={{ id: r.id }}
+                    className="line-clamp-2 text-sm font-medium hover:underline"
+                  >
+                    {r.title}
+                  </Link>
+                  <span className="mt-auto text-xs text-muted-foreground">
+                    {r.author_name}
+                  </span>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
       )}
 
             {summaries.length > 0 && (
