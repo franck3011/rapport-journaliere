@@ -60,7 +60,7 @@ const jour = (value: string) =>
 function MessagesPage() {
   const qc = useQueryClient();
   const [me, setMe] = useState<string | null>(null);
-  const [peer, setPeer] = useState<string | null>("general");
+  const [peer, setPeer] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [unread, setUnread] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
@@ -212,7 +212,7 @@ function MessagesPage() {
 
       <div className="grid gap-4 md:grid-cols-[280px_1fr]">
         {/* Conversations */}
-        <div className={cn("space-y-1", peer !== null ? "hidden md:block" : "")}>
+        <div className={cn("space-y-1", peer ? "hidden md:block" : "block")}>
           {conversations.map((conversation) => (
             <button
               key={conversation.key}
@@ -246,7 +246,12 @@ function MessagesPage() {
         </div>
 
         {/* Fil */}
-        <div className="flex h-[60vh] flex-col rounded-lg border bg-card md:h-[65vh]">
+        <div
+          className={cn(
+            "h-[calc(100dvh-16rem)] min-h-[320px] flex-col rounded-lg border bg-card md:h-[65vh]",
+            peer ? "flex" : "hidden md:flex",
+          )}
+        >
           <div className="flex items-center gap-2 border-b px-3 py-2">
             <Button
               size="icon"
@@ -262,7 +267,12 @@ function MessagesPage() {
           </div>
 
           <div className="flex-1 space-y-2 overflow-y-auto p-3">
-            {thread.length === 0 && (
+            {!peer && (
+              <p className="py-10 text-center text-xs text-muted-foreground">
+                Choisissez une conversation à gauche.
+              </p>
+            )}
+            {peer && thread.length === 0 && (
               <p className="py-8 text-center text-xs text-muted-foreground">
                 Aucun message. Écrivez le premier.
               </p>
