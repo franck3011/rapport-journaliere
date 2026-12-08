@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { BellRing, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePushSubscription } from "@/hooks/usePushSubscription";
@@ -14,6 +15,7 @@ const dismissKey = (userId: string) => `dailybrief:push-prompt:${userId}`;
  */
 export function NotificationPrompt() {
   const { supported, subscribed, busy, subscribe } = usePushSubscription();
+  const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -44,7 +46,10 @@ export function NotificationPrompt() {
     setVisible(false);
   }
 
-  if (!visible || !supported || subscribed) return null;
+  // Pas d'invitation par-dessus la messagerie ni les pages plein écran.
+  const hiddenRoute = location.pathname.startsWith("/messages");
+
+  if (!visible || !supported || subscribed || hiddenRoute) return null;
 
   return (
     <div className="fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-xl border bg-card p-3 shadow-lg md:bottom-4">

@@ -318,9 +318,9 @@ function MessagesPage() {
         {/* ---------- Fil ---------- */}
         <div
           className={cn(
-            "flex-col bg-muted/20 md:flex md:h-[70vh]",
+            "flex-col bg-background md:flex md:h-[70vh]",
             peer
-              ? "fixed inset-x-0 z-40 flex md:static md:z-auto"
+              ? "fixed inset-x-0 z-[60] flex shadow-xl md:static md:z-auto md:shadow-none"
               : "hidden h-[calc(100dvh-18rem)] min-h-[340px]",
           )}
           style={
