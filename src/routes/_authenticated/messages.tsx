@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, Hash, MessageSquare, Send } from "lucide-react";
+import { ArrowLeft, Hash, MessageSquare, Send, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { MessagesBell } from "@/components/MessagesBell";
 import { PushSettingsCard } from "@/components/PushSettingsCard";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
-import { useServerFn } from "@tanstack/react-start";
 import { pushNewMessage } from "@/lib/push.functions";
 
 export const Route = createFileRoute("/_authenticated/messages")({
@@ -51,11 +51,21 @@ const heure = (value: string) =>
 const jour = (value: string) =>
   new Date(value).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
+/** Heure courte façon messagerie : aujourd'hui → 14:32, sinon → 03/12. */
+const heureCourte = (value: string) => {
+  const date = new Date(value);
+  const now = new Date();
+  const sameDay = date.toDateString() === now.toDateString();
+  return sameDay
+    ? heure(value)
+    : date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+};
+
 /**
- * Module Discussion : conversations de l'entreprise.
+ * Module Discussion, présentation type messagerie mobile.
  *
- * Le salon général est visible par tous les membres ; les conversations privées
- * sont limitées à deux personnes. L'accès est borné par RLS côté base.
+ * Liste des conversations avec dernier message et compteur, fil en bulles,
+ * séparateurs de date et barre de saisie arrondie.
  */
 function MessagesPage() {
   const qc = useQueryClient();
@@ -67,7 +77,6 @@ function MessagesPage() {
   const { markRead } = useUnreadMessages();
   const pushFn = useServerFn(pushNewMessage);
 
-  // Ouvrir la discussion vaut lecture : le badge retombe à zéro.
   useEffect(() => {
     markRead();
   }, [markRead, peer]);
@@ -142,6 +151,20 @@ function MessagesPage() {
     );
   }, [messages, peer, me]);
 
+  // Dernier message de chaque conversation, pour la liste.
+  const lastByKey = useMemo(() => {
+    const map = new Map<string, Msg>();
+    for (const message of messages) {
+      const key = message.recipient_id
+        ? message.sender_id === me
+          ? message.recipient_id
+          : message.sender_id
+        : "general";
+      map.set(key, message);
+    }
+    return map;
+  }, [messages, me]);
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [thread.length, peer]);
@@ -170,7 +193,6 @@ function MessagesPage() {
       old.some((m) => m.id === data.id) ? old : [...old, data as Msg],
     );
 
-    // Prévient les destinataires par notification push (app fermée incluse).
     void pushFn({ data: { messageId: data.id } }).catch(() => undefined);
   }
 
@@ -190,69 +212,93 @@ function MessagesPage() {
   const peerC = peer && peer !== "general" ? byId.get(peer) : undefined;
   const titre = peer === "general" ? "Salon général" : peerC ? nameOf(peerC) : "Discussion";
 
-  const conversations: Array<{ key: string; name: string; sub: string; avatar?: string | null }> = [
-    { key: "general", name: "Salon général", sub: `${companyName} · tous les membres` },
+  const conversations = [
+    { key: "general", name: "Salon général", avatar: null as string | null, sub: `${companyName}` },
     ...others.map((c) => ({
       key: c.user_id,
       name: nameOf(c),
-      sub: "Conversation privée",
       avatar: c.avatar_url,
+      sub: "Conversation privée",
     })),
-  ];
+  ].sort((a, b) => {
+    const ta = lastByKey.get(a.key)?.created_at ?? "";
+    const tb = lastByKey.get(b.key)?.created_at ?? "";
+    return tb.localeCompare(ta);
+  });
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Discussion</h1>
         <span className="text-xs text-muted-foreground">{companyName}</span>
-        <span data-tour="messages-bell" className="inline-flex"><MessagesBell /></span>
+        <span data-tour="messages-bell" className="inline-flex">
+          <MessagesBell />
+        </span>
       </header>
 
-      <PushSettingsCard />
+      <div className="overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[320px_1fr]">
+        {/* ---------- Liste des conversations ---------- */}
+        <div className={cn("md:block md:border-r", peer ? "hidden" : "block")}>
+          {conversations.map((conversation) => {
+            const last = lastByKey.get(conversation.key);
+            const count = unread[conversation.key] ?? 0;
+            const isActive = peer === conversation.key;
 
-      <div className="grid gap-4 md:grid-cols-[280px_1fr]">
-        {/* Conversations */}
-        <div className={cn("space-y-1", peer ? "hidden md:block" : "block")}>
-          {conversations.map((conversation) => (
-            <button
-              key={conversation.key}
-              type="button"
-              onClick={() => {
-                setPeer(conversation.key);
-                setUnread((prev) => ({ ...prev, [conversation.key]: 0 }));
-              }}
-              className={cn(
-                "flex w-full items-center gap-2 rounded-md border p-2 text-left transition-colors",
-                peer === conversation.key ? "border-primary/50 bg-primary/5" : "hover:bg-accent",
-              )}
-            >
-              <Avatar className="h-8 w-8 shrink-0">
-                {conversation.avatar ? <AvatarImage src={conversation.avatar} alt="" /> : null}
-                <AvatarFallback className="text-[11px]">
-                  {conversation.key === "general" ? <Hash className="h-3.5 w-3.5" /> : initials(conversation.name)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{conversation.name}</span>
-                <span className="block truncate text-[11px] text-muted-foreground">{conversation.sub}</span>
-              </span>
-              {(unread[conversation.key] ?? 0) > 0 && (
-                <span className="shrink-0 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
-                  {unread[conversation.key]}
+            return (
+              <button
+                key={conversation.key}
+                type="button"
+                onClick={() => {
+                  setPeer(conversation.key);
+                  setUnread((prev) => ({ ...prev, [conversation.key]: 0 }));
+                }}
+                className={cn(
+                  "flex w-full items-center gap-3 border-b px-3 py-3 text-left transition-colors last:border-b-0",
+                  isActive ? "bg-primary/5" : "hover:bg-accent/60",
+                )}
+              >
+                <Avatar className="h-11 w-11 shrink-0">
+                  {conversation.avatar ? <AvatarImage src={conversation.avatar} alt="" /> : null}
+                  <AvatarFallback className="text-xs">
+                    {conversation.key === "general" ? <Hash className="h-4 w-4" /> : initials(conversation.name)}
+                  </AvatarFallback>
+                </Avatar>
+
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-sm font-semibold">{conversation.name}</span>
+                    {last && (
+                      <span className={cn("shrink-0 text-[11px]", count > 0 ? "text-primary" : "text-muted-foreground")}>
+                        {heureCourte(last.created_at)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                      {last
+                        ? `${last.sender_id === me ? "Vous : " : ""}${last.body}`
+                        : conversation.sub}
+                    </span>
+                    {count > 0 && (
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+                        {count > 99 ? "99+" : count}
+                      </span>
+                    )}
+                  </span>
                 </span>
-              )}
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Fil */}
+        {/* ---------- Fil ---------- */}
         <div
           className={cn(
-            "h-[calc(100dvh-16rem)] min-h-[320px] flex-col rounded-lg border bg-card md:h-[65vh]",
-            peer ? "flex" : "hidden md:flex",
+            "h-[calc(100dvh-18rem)] min-h-[340px] flex-col bg-muted/20 md:flex md:h-[70vh]",
+            peer ? "flex" : "hidden",
           )}
         >
-          <div className="flex items-center gap-2 border-b px-3 py-2">
+          <div className="flex items-center gap-2 border-b bg-card px-3 py-2">
             <Button
               size="icon"
               variant="ghost"
@@ -262,51 +308,76 @@ function MessagesPage() {
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <MessageSquare className="h-4 w-4 text-primary" />
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">{titre}</span>
+            {peer === "general" ? (
+              <Avatar className="h-8 w-8">
+                <AvatarFallback className="text-[11px]">
+                  <Hash className="h-3.5 w-3.5" />
+                </AvatarFallback>
+              </Avatar>
+            ) : (
+              <Avatar className="h-8 w-8">
+                {peerC?.avatar_url ? <AvatarImage src={peerC.avatar_url} alt="" /> : null}
+                <AvatarFallback className="text-[11px]">{initials(titre)}</AvatarFallback>
+              </Avatar>
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">{titre}</span>
+              <span className="block truncate text-[11px] text-muted-foreground">{companyName}</span>
+            </span>
           </div>
 
-          <div className="flex-1 space-y-2 overflow-y-auto p-3">
+          <div className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
             {!peer && (
               <p className="py-10 text-center text-xs text-muted-foreground">
                 Choisissez une conversation à gauche.
               </p>
             )}
             {peer && thread.length === 0 && (
-              <p className="py-8 text-center text-xs text-muted-foreground">
+              <p className="py-10 text-center text-xs text-muted-foreground">
                 Aucun message. Écrivez le premier.
               </p>
             )}
+
             {thread.map((message, index) => {
               const mine = message.sender_id === me;
               const sender = byId.get(message.sender_id);
               const previous = thread[index - 1];
-              const newDay =
-                !previous || jour(previous.created_at) !== jour(message.created_at);
+              const newDay = !previous || jour(previous.created_at) !== jour(message.created_at);
 
               return (
                 <div key={message.id}>
                   {newDay && (
-                    <div className="my-2 text-center text-[10px] uppercase tracking-wide text-muted-foreground">
-                      {jour(message.created_at)}
+                    <div className="my-3 text-center">
+                      <span className="rounded-full bg-card px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground shadow-sm">
+                        {jour(message.created_at)}
+                      </span>
                     </div>
                   )}
+
                   <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
                     <div
                       className={cn(
-                        "max-w-[85%] rounded-lg px-3 py-1.5 text-sm",
-                        mine ? "bg-primary text-primary-foreground" : "bg-muted",
+                        "relative max-w-[80%] rounded-2xl px-3 py-1.5 text-sm shadow-sm",
+                        mine
+                          ? "rounded-tr-sm bg-primary text-primary-foreground"
+                          : "rounded-tl-sm bg-card text-foreground",
                       )}
                     >
                       {!mine && peer === "general" && (
-                        <div className="mb-0.5 text-[10px] font-semibold opacity-70">
+                        <div className="mb-0.5 text-[11px] font-semibold text-primary">
                           {nameOf(sender)}
                         </div>
                       )}
-                      <div className="whitespace-pre-wrap break-words">{message.body}</div>
-                      <div className={cn("mt-0.5 text-[10px]", mine ? "opacity-70" : "text-muted-foreground")}>
+                      <div className="whitespace-pre-wrap break-words pr-12">{message.body}</div>
+                      <span
+                        className={cn(
+                          "absolute bottom-1 right-2 flex items-center gap-0.5 text-[10px]",
+                          mine ? "text-primary-foreground/70" : "text-muted-foreground",
+                        )}
+                      >
                         {heure(message.created_at)}
-                      </div>
+                        {mine && <Check className="h-3 w-3" />}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -315,7 +386,7 @@ function MessagesPage() {
             <div ref={endRef} />
           </div>
 
-          <div className="flex items-end gap-2 border-t p-2">
+          <div className="flex items-end gap-2 border-t bg-card px-2 py-2">
             <textarea
               value={text}
               onChange={(event) => setText(event.target.value)}
@@ -327,15 +398,23 @@ function MessagesPage() {
               }}
               rows={1}
               data-tour="messages-composer"
-              placeholder="Écrire un message…"
-              className="max-h-24 min-h-9 flex-1 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="Message"
+              className="max-h-24 min-h-10 flex-1 resize-none rounded-2xl border border-input bg-background px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
-            <Button size="icon" onClick={() => void send()} disabled={!text.trim()} aria-label="Envoyer">
+            <Button
+              size="icon"
+              className="h-10 w-10 shrink-0 rounded-full"
+              onClick={() => void send()}
+              disabled={!text.trim()}
+              aria-label="Envoyer"
+            >
               <Send className="h-4 w-4" />
             </Button>
           </div>
         </div>
       </div>
+
+      <PushSettingsCard />
     </div>
   );
 }
