@@ -67,6 +67,30 @@ const heureCourte = (value: string) => {
  * Liste des conversations avec dernier message et compteur, fil en bulles,
  * séparateurs de date et barre de saisie arrondie.
  */
+/**
+ * Hauteur réellement visible.
+ *
+ * Sur téléphone, le clavier réduit la zone visible sans redimensionner la page :
+ * on suit `visualViewport` pour que la barre de saisie reste au-dessus du clavier.
+ */
+function useVisibleHeight() {
+  const [size, setSize] = useState<{ height: number; top: number } | null>(null);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => setSize({ height: viewport.height, top: viewport.offsetTop });
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  return size;
+}
 function MessagesPage() {
   const qc = useQueryClient();
   const [me, setMe] = useState<string | null>(null);
@@ -74,6 +98,7 @@ function MessagesPage() {
   const [text, setText] = useState("");
   const [unread, setUnread] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
+  const viewport = useVisibleHeight();
   const { markRead } = useUnreadMessages();
   const pushFn = useServerFn(pushNewMessage);
 
@@ -294,9 +319,16 @@ function MessagesPage() {
         {/* ---------- Fil ---------- */}
         <div
           className={cn(
-            "h-[calc(100dvh-18rem)] min-h-[340px] flex-col bg-muted/20 md:flex md:h-[70vh]",
-            peer ? "flex" : "hidden",
+            "flex-col bg-muted/20 md:flex md:h-[70vh]",
+            peer
+              ? "fixed inset-x-0 z-40 flex md:static md:z-auto"
+              : "hidden h-[calc(100dvh-18rem)] min-h-[340px]",
           )}
+          style={
+            peer && viewport
+              ? { height: `${viewport.height}px`, top: `${viewport.top}px` }
+              : undefined
+          }
         >
           <div className="flex items-center gap-2 border-b bg-card px-3 py-2">
             <Button
