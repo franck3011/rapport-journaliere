@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/CollapsibleCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -221,14 +222,10 @@ function InventoryPage() {
       </div>
 
       {/* Ajout */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Ajouter du matériel</CardTitle>
-          <CardDescription>
-            Rattaché au département sélectionné, ou « non affecté » si aucun n'est choisi.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <CollapsibleCard
+        title="Ajouter du matériel"
+        description="Rattaché au département sélectionné, ou « non affecté » si aucun n'est choisi."
+      >
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             <Input
               placeholder="Désignation (ex. HP ProBook)"
@@ -277,8 +274,7 @@ function InventoryPage() {
               Enregistrer
             </Button>
           </div>
-        </CardContent>
-      </Card>
+      </CollapsibleCard>
 
       {/* Liste */}
       <Card>

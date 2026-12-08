@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/CollapsibleCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CalendarDays, Download, Loader2, Plus, Trash2, RefreshCw } from "lucide-react";
@@ -169,16 +170,12 @@ function AgendaPage() {
         </CardContent>
       </Card>
 
-      <Card data-tour="agenda-new">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Programmer</CardTitle>
-          <CardDescription>
-            Un événement peut se répéter : chaque semaine pour un rapport hebdomadaire, chaque
-            mois pour un bilan.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <CollapsibleCard
+        data-tour="agenda-new"
+        title="Programmer"
+        description="Un événement peut se répéter : chaque semaine pour un rapport hebdomadaire, chaque mois pour un bilan."
+      >
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             <Input
               placeholder="Intitulé (ex. Rapport hebdo)"
               value={form.title}
@@ -229,8 +226,7 @@ function AgendaPage() {
               Ajouter
             </Button>
           </div>
-        </CardContent>
-      </Card>
+      </CollapsibleCard>
 
       {isLoading && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
