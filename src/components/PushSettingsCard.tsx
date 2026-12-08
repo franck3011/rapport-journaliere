@@ -1,4 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { usePushSubscription } from "@/hooks/usePushSubscription";
+import { pushDiagnostics } from "@/lib/push-diagnostics.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BellRing, BellOff, Loader2, Smartphone } from "lucide-react";
@@ -12,6 +15,13 @@ import { BellRing, BellOff, Loader2, Smartphone } from "lucide-react";
 export function PushSettingsCard() {
   const { supported, permission, subscribed, busy, error, subscribe, unsubscribe } =
     usePushSubscription();
+
+  const diagFn = useServerFn(pushDiagnostics);
+  const { data: diag } = useQuery({
+    queryKey: ["push-diagnostics"],
+    queryFn: () => diagFn(),
+    staleTime: 30_000,
+  });
 
   return (
     <Card>
@@ -66,6 +76,25 @@ export function PushSettingsCard() {
             </div>
 
             {error && <p className="text-xs text-destructive">{error}</p>}
+
+            {diag && (!diag.vapidPublic || !diag.vapidPrivate || !diag.serviceRole || !diag.tableReady) && (
+              <div className="rounded-md border border-destructive/40 bg-destructive/5 p-2 text-[11px] text-destructive">
+                <p className="font-medium">Configuration incomplète côté serveur :</p>
+                <ul className="mt-1 list-inside list-disc space-y-0.5">
+                  {!diag.vapidPublic && <li>clé publique VAPID absente</li>}
+                  {!diag.vapidPrivate && <li>clé privée VAPID absente</li>}
+                  {!diag.serviceRole && <li>clé de service Supabase absente</li>}
+                  {!diag.tableReady && <li>table push_subscriptions : {diag.tableError}</li>}
+                </ul>
+              </div>
+            )}
+
+            {diag?.tableReady && (
+              <p className="text-[11px] text-muted-foreground">
+                {diag.subscriptions} appareil{diag.subscriptions > 1 ? "s" : ""} enregistré
+                {diag.subscriptions > 1 ? "s" : ""}.
+              </p>
+            )}
 
             <div className="flex items-start gap-2 rounded-md border border-dashed p-2 text-xs text-muted-foreground">
               <Smartphone className="mt-0.5 h-3.5 w-3.5 shrink-0" />
