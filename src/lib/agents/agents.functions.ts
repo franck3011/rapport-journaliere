@@ -4,12 +4,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { STEPS, MAX_ATTEMPTS, executeStep, type RunRow } from "./pipeline.server";
 
 const startInput = z.object({
-  report_type: z.enum(["activite", "projets", "depenses", "synthese"]),
+  report_type: z.enum(["activite", "projets", "depenses", "synthese", "global"]),
   title: z.string().min(2).max(200),
   instructions: z.string().max(4000).default(""),
   period_start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   period_end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  sources: z.array(z.enum(["projects", "expenses", "tasks", "reports"])).min(1),
+  sources: z
+      .array(z.enum(["projects", "expenses", "tasks", "reports", "objectives", "inventory", "agenda"]))
+      .min(1),
 });
 
 export const startAgentRun = createServerFn({ method: "POST" })

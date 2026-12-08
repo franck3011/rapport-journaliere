@@ -21,6 +21,7 @@ import { Route as AuthenticatedAppsRouteImport } from './routes/_authenticated/a
 import { Route as AuthenticatedCompanyRouteImport } from './routes/_authenticated/company'
 import { Route as AuthenticatedComplianceRouteImport } from './routes/_authenticated/compliance'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedGlobalReportRouteImport } from './routes/_authenticated/global-report'
 import { Route as AuthenticatedGuideRouteImport } from './routes/_authenticated/guide'
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
@@ -135,6 +136,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGlobalReportRoute =
+  AuthenticatedGlobalReportRouteImport.update({
+    id: '/global-report',
+    path: '/global-report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedGuideRoute = AuthenticatedGuideRouteImport.update({
   id: '/guide',
   path: '/guide',
@@ -447,6 +454,7 @@ export interface FileRoutesByFullPath {
   '/company': typeof AuthenticatedCompanyRouteWithChildren
   '/compliance': typeof AuthenticatedComplianceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/global-report': typeof AuthenticatedGlobalReportRoute
   '/guide': typeof AuthenticatedGuideRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/messages': typeof AuthenticatedMessagesRoute
@@ -513,6 +521,7 @@ export interface FileRoutesByTo {
   '/apps': typeof AuthenticatedAppsRoute
   '/compliance': typeof AuthenticatedComplianceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/global-report': typeof AuthenticatedGlobalReportRoute
   '/guide': typeof AuthenticatedGuideRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/messages': typeof AuthenticatedMessagesRoute
@@ -579,6 +588,7 @@ export interface FileRoutesById {
   '/_authenticated/company': typeof AuthenticatedCompanyRouteWithChildren
   '/_authenticated/compliance': typeof AuthenticatedComplianceRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/global-report': typeof AuthenticatedGlobalReportRoute
   '/_authenticated/guide': typeof AuthenticatedGuideRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
@@ -648,6 +658,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/compliance'
     | '/dashboard'
+    | '/global-report'
     | '/guide'
     | '/inventory'
     | '/messages'
@@ -714,6 +725,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/compliance'
     | '/dashboard'
+    | '/global-report'
     | '/guide'
     | '/inventory'
     | '/messages'
@@ -779,6 +791,7 @@ export interface FileRouteTypes {
     | '/_authenticated/company'
     | '/_authenticated/compliance'
     | '/_authenticated/dashboard'
+    | '/_authenticated/global-report'
     | '/_authenticated/guide'
     | '/_authenticated/inventory'
     | '/_authenticated/messages'
@@ -938,6 +951,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/global-report': {
+      id: '/_authenticated/global-report'
+      path: '/global-report'
+      fullPath: '/global-report'
+      preLoaderRoute: typeof AuthenticatedGlobalReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/guide': {
@@ -1395,6 +1415,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCompanyRoute: typeof AuthenticatedCompanyRouteWithChildren
   AuthenticatedComplianceRoute: typeof AuthenticatedComplianceRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedGlobalReportRoute: typeof AuthenticatedGlobalReportRoute
   AuthenticatedGuideRoute: typeof AuthenticatedGuideRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
@@ -1437,6 +1458,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCompanyRoute: AuthenticatedCompanyRouteWithChildren,
   AuthenticatedComplianceRoute: AuthenticatedComplianceRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedGlobalReportRoute: AuthenticatedGlobalReportRoute,
   AuthenticatedGuideRoute: AuthenticatedGuideRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,

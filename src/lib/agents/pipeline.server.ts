@@ -95,7 +95,28 @@ export async function executeStep(
         out.tasks = t.data ?? [];
         log("tasks", out.tasks.length, t.error?.message);
       }
-      if (want.has("reports")) {
+      if (want.has("objectives")) {
+      const o = await sb.from("objectives").select("id,title,target_value,current_value,unit,due_date");
+      out.objectives = o.data ?? [];
+      log("objectives", out.objectives.length, o.error?.message);
+    }
+    if (want.has("inventory")) {
+      const i = await sb
+        .from("company_inventory_items")
+        .select("id,name,category,status,quantity,serial_number,department_id");
+      out.inventory = i.data ?? [];
+      log("inventory", out.inventory.length, i.error?.message);
+    }
+    if (want.has("agenda")) {
+      const a = await sb
+        .from("company_agenda_events")
+        .select("id,title,event_date,kind,status")
+        .gte("event_date", run.period_start)
+        .lte("event_date", run.period_end);
+      out.agenda = a.data ?? [];
+      log("agenda", out.agenda.length, a.error?.message);
+    }
+    if (want.has("reports")) {
         const r = await sb
           .from("reports")
           .select("id,title,report_date,intro,conclusion,status")
@@ -145,6 +166,9 @@ export async function executeStep(
       }));
       const tasks = dedupe(c.tasks, "tâches");
       const reports = dedupe(c.reports, "rapports");
+    const objectives = dedupe(c.objectives ?? [], "objectifs");
+    const inventory = dedupe(c.inventory ?? [], "inventaire");
+    const agenda = dedupe(c.agenda ?? [], "agenda");
       return {
         output: {
           projects,
@@ -153,6 +177,9 @@ export async function executeStep(
           expenses,
           tasks,
           reports,
+        objectives,
+        inventory,
+        agenda,
           anomalies,
         },
       };
@@ -241,6 +268,9 @@ export async function executeStep(
               consignes_utilisateur: run.instructions.slice(0, 2000),
               controles: st.quality?.controles,
               extraits_rapports: (st.prepare?.reports ?? []).slice(0, 20),
+        objectifs: (st.prepare?.objectives ?? []).slice(0, 20),
+        inventaire: (st.prepare?.inventory ?? []).slice(0, 40),
+        agenda: (st.prepare?.agenda ?? []).slice(0, 40),
             }).slice(0, 60000),
           },
         ],
