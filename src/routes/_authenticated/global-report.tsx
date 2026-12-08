@@ -10,6 +10,7 @@ import {
   BarChart3,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   FileText,
   Globe2,
@@ -71,6 +72,8 @@ function GlobalReportPage() {
   const [instructions, setInstructions] = useState("");
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState("");
+  // Sur téléphone le bloc de génération est replié par défaut ; sur grand écran il reste ouvert.
+  const [genOpen, setGenOpen] = useState(false);
 
   function toggle(key: Source) {
     setSelected((prev) =>
@@ -189,10 +192,29 @@ function GlobalReportPage() {
         <div className="order-1 space-y-4 lg:order-2 lg:sticky lg:top-4 lg:self-start">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Générer un rapport</CardTitle>
-              <CardDescription>Période et modules à couvrir.</CardDescription>
+              <button
+                type="button"
+                onClick={() => setGenOpen((value) => !value)}
+                aria-expanded={genOpen}
+                className="flex w-full items-start gap-2 text-left lg:cursor-default lg:pointer-events-none"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-semibold leading-none tracking-tight">
+                    Générer un rapport
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    Période et modules à couvrir.
+                  </span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform lg:hidden",
+                    genOpen ? "" : "-rotate-90",
+                  )}
+                />
+              </button>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className={cn("space-y-4", genOpen ? "block" : "hidden lg:block")}>
               <div className="grid gap-2 sm:grid-cols-2">
                 <label className="space-y-1 text-sm">
                   <span className="text-muted-foreground">Du</span>
