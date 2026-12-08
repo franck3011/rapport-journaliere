@@ -1,7 +1,6 @@
 -- ============================================================================
 -- INSTALLATION COMPLETE — a executer UNE SEULE FOIS dans le SQL Editor
 -- Script rejouable : le relancer ne provoque aucune erreur.
--- Ordre : securite, stockage, en-tete, notifications, push.
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
@@ -95,6 +94,8 @@ drop policy if exists "company assets owner insert" on storage.objects;
 drop policy if exists "company assets owner update" on storage.objects;
 drop policy if exists "company assets owner delete" on storage.objects;
 drop policy if exists "company assets member write" on storage.objects;
+drop policy if exists "company assets member update" on storage.objects;
+drop policy if exists "company assets member delete" on storage.objects;
 
 create policy "company assets member write" on storage.objects
   for insert to authenticated
