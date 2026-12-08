@@ -101,8 +101,22 @@ function MessagesPage() {
   const [unread, setUnread] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
   const viewport = useVisibleHeight();
+  const headerRef = useRef<HTMLElement | null>(null);
+  const [topOffset, setTopOffset] = useState(56);
   const { markRead } = useUnreadMessages();
   const pushFn = useServerFn(pushNewMessage);
+
+  // L'en-tête reste visible : le fil démarre sous lui.
+  useEffect(() => {
+    if (!peer) return;
+    const measure = () => {
+      const rect = headerRef.current?.getBoundingClientRect();
+      setTopOffset(rect ? Math.round(rect.bottom + 8) : 56);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [peer]);
 
   useEffect(() => {
     markRead();
@@ -298,7 +312,7 @@ function MessagesPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
-      <header className="flex flex-wrap items-center gap-2">
+      <header ref={headerRef as any} className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Discussion</h1>
         <span className="text-xs text-muted-foreground">{companyName}</span>
         <span data-tour="messages-bell" className="inline-flex">
@@ -372,9 +386,9 @@ function MessagesPage() {
           style={
             peer && viewport && typeof window !== "undefined" && window.innerWidth < 768
               ? {
-                  // La barre supérieure de l'application reste visible.
-                  top: viewport.top + (window.innerWidth < 768 ? 56 : 0),
-                  height: viewport.height - (window.innerWidth < 768 ? 56 : 0),
+                  // Le fil démarre sous l'en-tête, qui reste visible.
+                  top: topOffset,
+                  height: Math.max(240, viewport.top + viewport.height - topOffset),
                 }
               : undefined
           }
