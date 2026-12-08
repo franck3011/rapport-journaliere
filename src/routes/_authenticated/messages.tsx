@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, Hash, Paperclip, Send, Check, FileText, Loader2 } from "lucide-react";
+import { ArrowLeft, Hash, Paperclip, Send, Check, FileText, Loader2, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -96,6 +96,7 @@ function MessagesPage() {
   const [peer, setPeer] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [unread, setUnread] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
@@ -296,8 +297,26 @@ function MessagesPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
-      <header className="flex flex-wrap items-center gap-2">
+    <div
+      className={cn(
+        "mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8",
+        peer ? "flex flex-col gap-3" : "space-y-4",
+      )}
+      style={
+        peer && viewport
+          ? {
+              position: "fixed",
+              // On laisse la barre supérieure de l'application visible.
+              top: viewport.top + (window.innerWidth < 768 ? 56 : 0),
+              left: 0,
+              right: 0,
+              height: viewport.height - (window.innerWidth < 768 ? 56 : 0),
+              zIndex: 60,
+            }
+          : undefined
+      }
+    >
+      <header className={cn("flex flex-wrap items-center gap-2", peer && "shrink-0")}>
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Discussion</h1>
         <span className="text-xs text-muted-foreground">{companyName}</span>
         <span data-tour="messages-bell" className="inline-flex">
@@ -305,7 +324,7 @@ function MessagesPage() {
         </span>
       </header>
 
-      <div className="overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[320px_1fr]">
+      <div className={cn("overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[320px_1fr]", peer && "flex min-h-0 flex-1 flex-col border-0")}>
         {/* ---------- Liste des conversations ---------- */}
         <div className={cn("md:block md:border-r", peer ? "hidden" : "block")}>
           {conversations.map((conversation) => {
@@ -364,15 +383,8 @@ function MessagesPage() {
         <div
           className={cn(
             "flex-col bg-background md:flex md:h-[calc(100dvh-14rem)]",
-            peer
-              ? "fixed inset-x-0 z-[60] flex shadow-xl md:static md:z-auto md:shadow-none"
-              : "hidden h-[calc(100dvh-18rem)] min-h-[340px]",
+            peer ? "flex min-h-0 flex-1 overflow-hidden rounded-xl border" : "hidden",
           )}
-          style={
-            peer && viewport
-              ? { height: `${viewport.height}px`, top: `${viewport.top}px` }
-              : undefined
-          }
         >
           <div className="flex items-center gap-2 border-b bg-card px-3 py-2">
             <Button
@@ -487,6 +499,26 @@ function MessagesPage() {
             <div ref={endRef} />
           </div>
 
+          {emojiOpen && (
+            <div className="grid grid-cols-8 gap-1 border-t bg-card p-2 sm:grid-cols-10">
+              {[
+                "😀", "😁", "😂", "🤣", "😊", "😍", "😘", "😎",
+                "🤔", "😐", "😴", "😢", "😭", "😡", "👍", "👎",
+                "🙏", "👏", "💪", "🤝", "✅", "❌", "🔥", "⚡",
+                "📌", "📎", "📄", "📅", "⏰", "💰", "📊", "🎯",
+                "❤️", "🎉", "🚀", "💡", "⭐", "☎️", "📍", "🛠️",
+              ].map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className="rounded p-1 text-lg leading-none hover:bg-accent"
+                  onClick={() => setText((prev) => prev + emoji)}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex items-end gap-2 border-t bg-card px-2 py-2">
             <input
               ref={fileRef}
@@ -522,6 +554,15 @@ function MessagesPage() {
               placeholder="Message"
               className="max-h-24 min-h-10 flex-1 resize-none rounded-2xl border border-input bg-background px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-10 w-10 shrink-0 rounded-full"
+              onClick={() => setEmojiOpen((value) => !value)}
+              aria-label="Émojis"
+            >
+              <Smile className="h-4 w-4" />
+            </Button>
             <Button
               size="icon"
               className="h-10 w-10 shrink-0 rounded-full"
