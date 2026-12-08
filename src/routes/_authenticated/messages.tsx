@@ -297,26 +297,8 @@ function MessagesPage() {
   });
 
   return (
-    <div
-      className={cn(
-        "mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8",
-        peer ? "flex flex-col gap-3" : "space-y-4",
-      )}
-      style={
-        peer && viewport
-          ? {
-              position: "fixed",
-              // On laisse la barre supérieure de l'application visible.
-              top: viewport.top + (window.innerWidth < 768 ? 56 : 0),
-              left: 0,
-              right: 0,
-              height: viewport.height - (window.innerWidth < 768 ? 56 : 0),
-              zIndex: 60,
-            }
-          : undefined
-      }
-    >
-      <header className={cn("flex flex-wrap items-center gap-2", peer && "shrink-0")}>
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:space-y-6 sm:p-6 lg:p-8">
+      <header className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">Discussion</h1>
         <span className="text-xs text-muted-foreground">{companyName}</span>
         <span data-tour="messages-bell" className="inline-flex">
@@ -324,7 +306,7 @@ function MessagesPage() {
         </span>
       </header>
 
-      <div className={cn("overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[320px_1fr]", peer && "flex min-h-0 flex-1 flex-col border-0")}>
+      <div className="overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[320px_1fr]">
         {/* ---------- Liste des conversations ---------- */}
         <div className={cn("md:block md:border-r", peer ? "hidden" : "block")}>
           {conversations.map((conversation) => {
@@ -382,9 +364,20 @@ function MessagesPage() {
         {/* ---------- Fil ---------- */}
         <div
           className={cn(
-            "flex-col bg-background md:flex md:h-[calc(100dvh-14rem)]",
-            peer ? "flex min-h-0 flex-1 overflow-hidden rounded-xl border" : "hidden",
+            "flex-col bg-background",
+            peer
+              ? "fixed inset-x-0 z-[60] flex shadow-xl md:static md:z-auto md:h-[calc(100dvh-14rem)] md:shadow-none"
+              : "hidden",
           )}
+          style={
+            peer && viewport && typeof window !== "undefined" && window.innerWidth < 768
+              ? {
+                  // La barre supérieure de l'application reste visible.
+                  top: viewport.top + (window.innerWidth < 768 ? 56 : 0),
+                  height: viewport.height - (window.innerWidth < 768 ? 56 : 0),
+                }
+              : undefined
+          }
         >
           <div className="flex items-center gap-2 border-b bg-card px-3 py-2">
             <Button
