@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, Hash, MessageSquare, Send, Check } from "lucide-react";
+import { ArrowLeft, Hash, Paperclip, Send, Check, FileText, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -95,6 +95,8 @@ function MessagesPage() {
   const [me, setMe] = useState<string | null>(null);
   const [peer, setPeer] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [unread, setUnread] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
   const viewport = useVisibleHeight();
@@ -131,7 +133,7 @@ function MessagesPage() {
         .select("*")
         .eq("company_id", companyId!)
         .order("created_at", { ascending: true })
-        .limit(300);
+        .limit(500);
       if (error) throw error;
       return (data ?? []) as Msg[];
     },
@@ -218,6 +220,49 @@ function MessagesPage() {
     );
 
     void pushFn({ data: { messageId: data.id } }).catch(() => undefined);
+  }
+
+  /** Envoie une pièce jointe : le fichier part dans le stockage, un message porte le lien. */
+  async function sendFile(file: File) {
+    if (!companyId || !me || !peer) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Fichier trop lourd (10 Mo maximum).");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-60);
+      const path = `${companyId}/chat/${Date.now()}-${safe}`;
+      const { error: upError } = await supabase.storage
+        .from("company-assets")
+        .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: true });
+      if (upError) throw new Error(upError.message);
+
+      const { data: pub } = supabase.storage.from("company-assets").getPublicUrl(path);
+      const body = pub.publicUrl;
+
+      const { data, error } = await supabase
+        .from("company_chat_messages")
+        .insert({
+          company_id: companyId,
+          sender_id: me,
+          recipient_id: peer === "general" ? null : peer,
+          body,
+        })
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+
+      qc.setQueryData<Msg[]>(["company-chat-messages", companyId], (old = []) =>
+        old.some((m) => m.id === data.id) ? old : [...old, data as Msg],
+      );
+      void pushFn({ data: { messageId: data.id } }).catch(() => undefined);
+    } catch (error: any) {
+      toast.error(error?.message ?? "Envoi du fichier impossible");
+    } finally {
+      setUploading(false);
+    }
   }
 
   if (!me) return <div className="p-8 text-sm text-muted-foreground">Chargement…</div>;
@@ -318,7 +363,7 @@ function MessagesPage() {
         {/* ---------- Fil ---------- */}
         <div
           className={cn(
-            "flex-col bg-background md:flex md:h-[70vh]",
+            "flex-col bg-background md:flex md:h-[calc(100dvh-14rem)]",
             peer
               ? "fixed inset-x-0 z-[60] flex shadow-xl md:static md:z-auto md:shadow-none"
               : "hidden h-[calc(100dvh-18rem)] min-h-[340px]",
@@ -399,7 +444,32 @@ function MessagesPage() {
                           {nameOf(sender)}
                         </div>
                       )}
-                      <div className="whitespace-pre-wrap break-words pr-12">{message.body}</div>
+                      {/\.(png|jpe?g|webp|gif)$/i.test(message.body) ? (
+                        <a href={message.body} target="_blank" rel="noopener noreferrer" className="block">
+                          <img
+                            src={message.body}
+                            alt="pièce jointe"
+                            className="mb-1 max-h-56 w-auto max-w-full rounded-lg object-cover"
+                          />
+                        </a>
+                      ) : /^https?:\/\//.test(message.body) ? (
+                        <a
+                          href={message.body}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            "mb-1 flex items-center gap-2 rounded-md px-1 py-1 underline-offset-2 hover:underline",
+                            mine ? "text-primary-foreground" : "text-primary",
+                          )}
+                        >
+                          <FileText className="h-4 w-4 shrink-0" />
+                          <span className="max-w-[180px] truncate">
+                            {decodeURIComponent(message.body.split("/").pop() ?? "fichier")}
+                          </span>
+                        </a>
+                      ) : (
+                        <div className="whitespace-pre-wrap break-words pr-12">{message.body}</div>
+                      )}
                       <span
                         className={cn(
                           "absolute bottom-1 right-2 flex items-center gap-0.5 text-[10px]",
@@ -418,6 +488,26 @@ function MessagesPage() {
           </div>
 
           <div className="flex items-end gap-2 border-t bg-card px-2 py-2">
+            <input
+              ref={fileRef}
+              type="file"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void sendFile(file);
+                event.target.value = "";
+              }}
+            />
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-10 w-10 shrink-0 rounded-full"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading || !peer}
+              aria-label="Joindre un fichier"
+            >
+              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+            </Button>
             <textarea
               value={text}
               onChange={(event) => setText(event.target.value)}
