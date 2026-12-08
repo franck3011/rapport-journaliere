@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { listReports } from "@/lib/reports.functions";
 import { toast } from "sonner";
 import { format, startOfMonth, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -18,6 +19,7 @@ import {
   Target,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -58,6 +60,13 @@ function GlobalReportPage() {
   const start = useServerFn(startAgentRun);
   const advance = useServerFn(advanceAgentRun);
   const getRun = useServerFn(getAgentRun);
+  const list = useServerFn(listReports);
+
+  const { data: reports = [] } = useQuery({
+    queryKey: ["global-reports"],
+    queryFn: () => list(),
+  });
+  const globals = (reports as any[]).filter((r) => r.doc_type === "global");
 
   const today = new Date();
   const [from, setFrom] = useState(iso(startOfMonth(today)));
@@ -251,6 +260,41 @@ function GlobalReportPage() {
           Générer le rapport global
         </Button>
       </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Rapports globaux existants</CardTitle>
+          <CardDescription>
+            Ces documents restent dans ce module — ils n apparaissent pas dans la liste des
+            rapports journaliers.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {globals.length === 0 && (
+            <p className="py-4 text-center text-sm text-muted-foreground">
+              Aucun rapport global pour le moment.
+            </p>
+          )}
+          {globals.map((r: any) => (
+            <Link
+              key={r.id}
+              to="/reports/$id"
+              params={{ id: r.id }}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 hover:bg-accent"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{r.title}</span>
+                <span className="block text-[11px] text-muted-foreground">
+                  {r.period_start} → {r.period_end} · {r.author_name}
+                </span>
+              </span>
+              <Badge variant="secondary" className="shrink-0">
+                Ouvrir
+              </Badge>
+            </Link>
+          ))}
+        </CardContent>
+      </Card>
     </div>
   );
 }
