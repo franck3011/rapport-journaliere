@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { advanceAgentRun, getAgentRun, startAgentRun } from "@/lib/agents/agents.functions";
+import { previewSources } from "@/lib/agents/preview.functions";
 
 export const Route = createFileRoute("/_authenticated/global-report")({
   head: () => ({
@@ -58,6 +59,7 @@ function GlobalReportPage() {
   const advance = useServerFn(advanceAgentRun);
   const getRun = useServerFn(getAgentRun);
   const list = useServerFn(listReports);
+  const previewFn = useServerFn(previewSources);
 
   const { data: reports = [] } = useQuery({
     queryKey: ["global-reports"],
@@ -74,6 +76,16 @@ function GlobalReportPage() {
   const [step, setStep] = useState("");
   // Sur téléphone le bloc de génération est replié par défaut ; sur grand écran il reste ouvert.
   const [genOpen, setGenOpen] = useState(false);
+
+  // Volume de données disponibles pour la période choisie.
+  const { data: preview = [] } = useQuery({
+    queryKey: ["global-preview", from, to, selected.join(",")],
+    queryFn: () => previewFn({ data: { from, to, sources: selected } }),
+    enabled: selected.length > 0,
+    staleTime: 60_000,
+  });
+
+  const previewBySource = new Map(preview.map((row) => [row.source, row.count]));
 
   function toggle(key: Source) {
     setSelected((prev) =>
@@ -289,6 +301,11 @@ function GlobalReportPage() {
                           <span className="flex items-center gap-1.5 text-sm font-medium">
                             <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                             {source.label}
+                            {previewBySource.has(source.key) && (
+                              <span className="text-[11px] font-normal text-muted-foreground">
+                                · {previewBySource.get(source.key)}
+                              </span>
+                            )}
                           </span>
                           <span className="block truncate text-[11px] text-muted-foreground">
                             {source.hint}
