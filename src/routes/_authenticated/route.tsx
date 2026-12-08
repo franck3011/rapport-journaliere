@@ -31,6 +31,7 @@ import { ServiceWorkerSetup } from "@/components/ServiceWorkerSetup";
 import { BrandingLoader } from "@/components/BrandingLoader";
 import { SubscriptionBanner } from "@/components/SubscriptionBanner";
 import { NotificationWatcher } from "@/components/NotificationWatcher";
+import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { TourGuide } from "@/components/tour/TourGuide";
 import { CompanyGuard } from "@/components/CompanyGuard";
 import { cn } from "@/lib/utils";
@@ -144,6 +145,7 @@ function AuthenticatedLayout() {
         <main className="min-w-0 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
           <SubscriptionBanner />
         <NotificationWatcher />
+        <NotificationPrompt />
         <TourGuide />
           <Outlet />
         </main>

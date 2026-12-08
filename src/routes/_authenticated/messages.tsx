@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { MessagesBell } from "@/components/MessagesBell";
-import { PushSettingsCard } from "@/components/PushSettingsCard";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { pushNewMessage } from "@/lib/push.functions";
 
@@ -446,7 +445,6 @@ function MessagesPage() {
         </div>
       </div>
 
-      <PushSettingsCard />
     </div>
   );
 }
