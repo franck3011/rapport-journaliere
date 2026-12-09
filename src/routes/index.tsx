@@ -117,7 +117,7 @@ function Hero({ authed }: { authed: boolean }) {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {authed ? (
               <Button asChild size="lg">
-                <Link to="/reports">
+                <Link to="/apps">
                   Ouvrir mon espace <ChevronRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
@@ -265,7 +265,7 @@ function CTA({ authed }: { authed: boolean }) {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg">
-            <Link to={authed ? "/reports" : "/auth"}>
+            <Link to={authed ? "/apps" : "/auth"}>
               {authed ? "Ouvrir mon espace" : "Créer un compte"}
             </Link>
           </Button>
