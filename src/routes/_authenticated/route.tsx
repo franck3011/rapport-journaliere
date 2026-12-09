@@ -225,7 +225,7 @@ function AuthenticatedLayout() {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <Link to="/dashboard" className="flex items-center gap-2 font-semibold" aria-label="Accueil — tableau de bord">
+          <Link to="/" className="flex items-center gap-2 font-semibold" aria-label="Accueil du site">
             <img src={logoDailyBrief} alt="DailyBrief" className="h-6 w-6 rounded" />
             DailyBrief
           </Link>
@@ -265,7 +265,7 @@ function TopBar({
 
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background px-3 py-2 sm:px-4">
-      <Link to="/dashboard" data-tour="brand" className="flex min-w-0 items-center gap-2 font-semibold" aria-label="Accueil — tableau de bord">
+      <Link to="/" data-tour="brand" className="flex min-w-0 items-center gap-2 font-semibold" aria-label="Accueil du site">
         <img
           src={logoDailyBrief}
           alt="DailyBrief"
