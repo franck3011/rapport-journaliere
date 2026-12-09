@@ -5,7 +5,7 @@
  *  - Les pages privées ne sont jamais conservées hors ligne.
  *  - Les requêtes d'écriture ne sont jamais interceptées.
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = "dailybrief-" + VERSION;
 const PUBLIC_NAVIGATION_PATHS = new Set(["/", "/legal/privacy", "/legal/terms"]);
 
@@ -52,15 +52,19 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(
       (async () => {
+        // Réseau d'abord : un fichier renommé après déploiement doit être récupéré.
         const cache = await caches.open(CACHE);
-        const cached = await cache.match(request);
-        if (cached) return cached;
-
-        const response = await fetch(request);
-        if (response.ok && response.type === "basic") {
-          await cache.put(request, response.clone()).catch(() => {});
+        try {
+          const response = await fetch(request);
+          if (response.ok && response.type === "basic") {
+            await cache.put(request, response.clone()).catch(() => {});
+          }
+          return response;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          return Response.error();
         }
-        return response;
       })(),
     );
     return;

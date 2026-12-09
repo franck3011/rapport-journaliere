@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { installChunkRecovery } from "@/lib/chunk-recovery";
 
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -44,6 +45,11 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  // Récupération automatique si un module a changé de nom après déploiement.
+  useEffect(() => {
+    installChunkRecovery();
+  }, []);
+
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
