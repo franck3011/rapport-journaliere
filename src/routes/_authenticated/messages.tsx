@@ -322,7 +322,7 @@ function MessagesPage() {
 
       <div className="overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[320px_1fr]">
         {/* ---------- Liste des conversations ---------- */}
-        <div className={cn("md:block md:border-r", peer ? "hidden" : "block")}>
+        <div className={cn("md:block md:max-h-[70vh] md:overflow-y-auto md:border-r", peer ? "hidden" : "block")}>
           {conversations.map((conversation) => {
             const last = lastByKey.get(conversation.key);
             const count = unread[conversation.key] ?? 0;
@@ -378,10 +378,10 @@ function MessagesPage() {
         {/* ---------- Fil ---------- */}
         <div
           className={cn(
-            "flex-col bg-background",
+            "flex-col bg-background md:flex md:h-[70vh] md:min-h-[420px]",
             peer
-              ? "fixed inset-x-0 z-[60] flex shadow-xl md:static md:z-auto md:h-[calc(100dvh-14rem)] md:shadow-none"
-              : "hidden",
+              ? "fixed inset-x-0 z-[60] flex shadow-xl md:static md:z-auto md:shadow-none"
+              : "hidden md:flex",
           )}
           style={
             peer && viewport && typeof window !== "undefined" && window.innerWidth < 768
