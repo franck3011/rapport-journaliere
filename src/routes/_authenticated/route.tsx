@@ -23,6 +23,7 @@ import {
   Search,
   ListChecks,
   Compass,
+  Gauge,
 } from "lucide-react";
 import { ErrorLogger } from "@/components/ErrorLogger";
 import { AgentOrb } from "@/components/AgentOrb";
@@ -224,7 +225,7 @@ function AuthenticatedLayout() {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <Link to="/reports" className="flex items-center gap-2 font-semibold" aria-label="Accueil — rapports">
+          <Link to="/dashboard" className="flex items-center gap-2 font-semibold" aria-label="Accueil — tableau de bord">
             <img src={logoDailyBrief} alt="DailyBrief" className="h-6 w-6 rounded" />
             DailyBrief
           </Link>
@@ -264,7 +265,7 @@ function TopBar({
 
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background px-3 py-2 sm:px-4">
-      <Link to="/reports" data-tour="brand" className="flex min-w-0 items-center gap-2 font-semibold" aria-label="Accueil — rapports">
+      <Link to="/dashboard" data-tour="brand" className="flex min-w-0 items-center gap-2 font-semibold" aria-label="Accueil — tableau de bord">
         <img
           src={logoDailyBrief}
           alt="DailyBrief"
@@ -376,6 +377,7 @@ function SidebarInner({
           { to: "/profile", label: "Profil", icon: UserCircle2 },
         ]
       : [
+          { to: "/dashboard", label: "Tableau de bord", icon: Gauge },
           { ...LAUNCHER_ITEM },
           ...moduleScreens,
     ].filter((item, idx, arr) => arr.findIndex((o) => o.to === item.to) === idx);
