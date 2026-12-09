@@ -13,6 +13,18 @@ import {
   CheckCircle2,
   BarChart3,
   Share2,
+  CalendarDays,
+  ClipboardList,
+  Package,
+  Target,
+  FolderOpen,
+  Receipt,
+  MessageSquare,
+  Mail,
+  FileSignature,
+  Lock,
+  WifiOff,
+  Clock,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -51,6 +63,10 @@ function LandingPage() {
         <Hero authed={authed} />
         <Features />
         <ForWho />
+        <HowItWorks />
+        <AllModules />
+        <Security />
+        <Faq authed={authed} />
         <CTA authed={authed} />
       </main>
       <PublicFooter />
@@ -248,6 +264,211 @@ function ForWho() {
             </div>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+
+function HowItWorks() {
+  const steps = [
+    {
+      n: "1",
+      title: "Créez votre espace",
+      desc: "Le nom de votre entreprise, votre logo et vos couleurs. Vous invitez ensuite vos collaborateurs par e-mail.",
+    },
+    {
+      n: "2",
+      title: "Chacun saisit son activité",
+      desc: "Rapport du jour, procès-verbal de réunion, planning de la semaine, matériel reçu : chaque personne remplit ce qui la concerne.",
+    },
+    {
+      n: "3",
+      title: "Vous validez et partagez",
+      desc: "Contrôle de cohérence, validation par la hiérarchie, export PDF à votre en-tête, partage par lien sécurisé.",
+    },
+  ];
+
+  return (
+    <section className="border-b border-border/60">
+      <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+        <div className="mb-10 max-w-2xl">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+            Opérationnel en trois étapes
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Pas de formation, pas d'installation. Vos équipes continuent de travailler, DailyBrief
+            garde la trace.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {steps.map((step) => (
+            <div key={step.n} className="rounded-xl border border-border bg-card p-6">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                {step.n}
+              </span>
+              <h3 className="mt-4 font-medium">{step.title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{step.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AllModules() {
+  const modules = [
+    { icon: FileText, title: "Rapports journaliers", desc: "Le compte rendu quotidien de chaque collaborateur." },
+    { icon: FileSignature, title: "Procès-verbaux", desc: "Réunions consignées, signées et archivées." },
+    { icon: CalendarDays, title: "Planning", desc: "Ce qui est prévu, par chantier et par jour." },
+    { icon: ClipboardList, title: "Actions", desc: "Qui fait quoi, pour quand, où en est-on." },
+    { icon: BarChart3, title: "Projets", desc: "Jalons, budgets, équipe et documents." },
+    { icon: Package, title: "Inventaire", desc: "Matériel rangé par département, avec numéro de série." },
+    { icon: FolderOpen, title: "Documents", desc: "Bibliothèque d'entreprise, versions et recherche." },
+    { icon: Receipt, title: "Notes de frais", desc: "Dépenses, justificatifs et validation." },
+    { icon: Target, title: "Objectifs", desc: "Cibles et réalisé, par personne ou par entreprise." },
+    { icon: ShieldCheck, title: "Conformité", desc: "Score calculé sur les données réelles." },
+    { icon: MessageSquare, title: "Discussion", desc: "Salon d'équipe et messages privés." },
+    { icon: Mail, title: "Messagerie", desc: "Toutes vos boîtes e-mail dans une seule vue." },
+  ];
+
+  return (
+    <section className="border-b border-border/60 bg-secondary/30">
+      <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+        <div className="mb-10 max-w-2xl">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+            Douze modules, un seul abonnement
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Activez seulement ce dont vous avez besoin. Chaque module se désactive en un clic, sans
+            rien perdre des données existantes.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {modules.map(({ icon: Icon, title, desc }) => (
+            <div key={title} className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
+              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Icon className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-sm font-medium">{title}</h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">{desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Security() {
+  const points = [
+    {
+      icon: Lock,
+      title: "Données cloisonnées",
+      desc: "Chaque entreprise ne voit que ses propres données. Le cloisonnement est appliqué par la base elle-même, pas seulement à l'écran.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Rôles et validation",
+      desc: "Employé, responsable, direction : chacun voit ce qu'il doit voir. Un rapport passe par la hiérarchie avant d'être validé.",
+    },
+    {
+      icon: WifiOff,
+      title: "Saisie hors connexion",
+      desc: "Sur un chantier sans réseau, le rapport est conservé et envoyé dès le retour de la connexion.",
+    },
+    {
+      icon: Clock,
+      title: "Traçabilité",
+      desc: "Chaque validation, modification et partage est horodaté avec son auteur.",
+    },
+  ];
+
+  return (
+    <section className="border-b border-border/60">
+      <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+        <div className="mb-10 max-w-2xl">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+            Vos informations restent les vôtres
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Un rapport d'activité contient des informations sensibles : chiffres, clients, incidents.
+            DailyBrief est conçu pour les protéger.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {points.map(({ icon: Icon, title, desc }) => (
+            <div key={title} className="rounded-xl border border-border bg-card p-6">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 font-medium">{title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Faq({ authed }: { authed: boolean }) {
+  const questions = [
+    {
+      q: "Faut-il installer un logiciel ?",
+      a: "Non. DailyBrief fonctionne dans le navigateur, sur ordinateur comme sur téléphone. Il peut aussi être ajouté à l'écran d'accueil pour s'ouvrir comme une application.",
+    },
+    {
+      q: "Combien de temps pour démarrer ?",
+      a: "Le temps de créer votre espace et d'inviter vos collaborateurs : moins de dix minutes. Les rapports déjà existants peuvent être importés depuis un PDF.",
+    },
+    {
+      q: "Puis-je utiliser DailyBrief seul, sans entreprise ?",
+      a: "Oui. Un compte personnel suffit : vos rapports vous appartiennent. Vous pourrez rejoindre une entreprise plus tard, par invitation.",
+    },
+    {
+      q: "Que deviennent mes données si j'arrête ?",
+      a: "Vous pouvez exporter vos rapports en PDF et en CSV à tout moment. Aucune donnée n'est retenue en otage : elles vous appartiennent.",
+    },
+    {
+      q: "L'assistant IA invente-t-il des informations ?",
+      a: "Il rédige à partir de ce que vous décrivez et des données réelles de votre entreprise. Quand une information manque, il laisse la case vide plutôt que de l'inventer.",
+    },
+  ];
+
+  return (
+    <section className="border-b border-border/60 bg-secondary/30">
+      <div className="mx-auto max-w-3xl px-4 py-16 md:py-24">
+        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Questions fréquentes</h2>
+        <p className="mt-3 text-muted-foreground">
+          Les réponses aux questions que l'on nous pose le plus souvent.
+        </p>
+
+        <div className="mt-8 divide-y divide-border rounded-xl border border-border bg-card">
+          {questions.map((item) => (
+            <details key={item.q} className="group p-4">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium marker:content-none">
+                {item.q}
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+              </summary>
+              <p className="mt-2 text-sm text-muted-foreground">{item.a}</p>
+            </details>
+          ))}
+        </div>
+
+        <p className="mt-6 text-sm text-muted-foreground">
+          Une autre question ?{" "}
+          <Link to={authed ? "/apps" : "/pricing"} className="text-primary hover:underline">
+            {authed ? "Ouvrir mon espace" : "Voir les tarifs"}
+          </Link>
+          .
+        </p>
       </div>
     </section>
   );
