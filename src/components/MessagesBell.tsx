@@ -54,7 +54,14 @@ export function MessagesBell({ collapsed = false }: { collapsed?: boolean }) {
       )}
       </span>
 
-      <PopoverContent align="start" className={cn("w-80 p-0", collapsed && "w-72")}>
+      <PopoverContent
+        align="end"
+        side="bottom"
+        sideOffset={8}
+        collisionPadding={12}
+        avoidCollisions
+        className="w-80 max-w-[calc(100vw-1.5rem)] p-0"
+      >
         <div className="flex items-center justify-between border-b px-3 py-2">
           <span className="text-sm font-medium">
             {count} message{count > 1 ? "s" : ""} · {conversations} conversation{conversations > 1 ? "s" : ""}
