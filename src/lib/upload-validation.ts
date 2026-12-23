@@ -42,6 +42,28 @@ export const UPLOAD_RULES = {
     ] as const,
     label: "justificatif PDF, image ou Word",
   },
+  "company-assets": {
+    maxBytes: 10 * 1024 * 1024, // 10 Mo
+    allowedExt: ["png", "jpg", "jpeg", "webp", "gif", "pdf", "doc", "docx", "xls", "xlsx", "csv", "txt", "ppt", "pptx"] as const,
+    allowedMime: [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/gif",
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/csv",
+      "text/plain",
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/x-cfb",
+      "application/zip",
+    ] as const,
+    label: "image, PDF, Word, Excel ou PowerPoint",
+  },
 } as const;
 
 export type UploadBucket = keyof typeof UPLOAD_RULES;

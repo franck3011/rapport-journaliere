@@ -13,6 +13,7 @@ import {
   setCompanyLetterhead,
 } from "@/lib/branding.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { validateUpload } from "@/lib/upload-validation";
 import { setBrandingLogo, setBrandingLetterhead } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/company/letterhead")({
@@ -122,6 +123,12 @@ function LetterheadPage() {
     }
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
       toast.error("Formats acceptés : PNG, JPG ou WebP.");
+      return;
+    }
+    // Contrôle du contenu réel : un fichier renommé en .png reste refusé.
+    const check = await validateUpload(file, "company-assets");
+    if (!check.ok || !check.sniffedMime.startsWith("image/")) {
+      toast.error("Fichier image invalide (contenu non reconnu).");
       return;
     }
 

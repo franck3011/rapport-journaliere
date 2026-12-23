@@ -7,6 +7,7 @@ import { ArrowLeft, Hash, Paperclip, Send, Check, FileText, Loader2, Smile } fro
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { validateUpload } from "@/lib/upload-validation";
 import { supabase } from "@/integrations/supabase/client";
 import { MessagesBell } from "@/components/MessagesBell";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
@@ -240,8 +241,10 @@ function MessagesPage() {
   /** Envoie une pièce jointe : le fichier part dans le stockage, un message porte le lien. */
   async function sendFile(file: File) {
     if (!companyId || !me || !peer) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("Fichier trop lourd (10 Mo maximum).");
+    // Contrôle du format réel (magic numbers), pas seulement du nom de fichier.
+    const check = await validateUpload(file, "company-assets");
+    if (!check.ok) {
+      toast.error(check.reason);
       return;
     }
 
@@ -251,7 +254,7 @@ function MessagesPage() {
       const path = `${companyId}/chat/${Date.now()}-${safe}`;
       const { error: upError } = await supabase.storage
         .from("company-assets")
-        .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: true });
+        .upload(path, file, { contentType: check.sniffedMime, upsert: true });
       if (upError) throw new Error(upError.message);
 
       const { data: pub } = supabase.storage.from("company-assets").getPublicUrl(path);
